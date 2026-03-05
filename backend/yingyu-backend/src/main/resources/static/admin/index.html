@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>英语教研内容中台 - 后台管理</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <style>
+        body { margin: 0; font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', sans-serif; background-color: #f0f2f5; height: 100vh; display: flex; }
+        .sidebar { width: 240px; background-color: #001529; color: #fff; display: flex; flex-direction: column; }
+        .logo { height: 60px; line-height: 60px; text-align: center; font-size: 18px; font-weight: bold; background-color: #002140; color: #409EFF; letter-spacing: 1px; }
+        .menu-item { padding: 18px 25px; cursor: pointer; border-left: 4px solid transparent; transition: 0.3s; font-size: 14px; }
+        .menu-item:hover { background-color: #002140; color: #409EFF; }
+        .menu-item.active { background-color: #1890ff; color: #fff; border-left-color: #fff; }
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .header { height: 60px; background: #fff; box-shadow: 0 1px 4px rgba(0,21,41,.08); display: flex; justify-content: flex-end; align-items: center; padding: 0 25px; z-index: 10; }
+        .logout { color: #F56C6C; cursor: pointer; margin-left: 20px; font-size: 14px; }
+        .content { flex: 1; padding: 25px; overflow-y: auto; }
+
+        .action-bar { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+
+        /* 详情展示样式 */
+        .detail-section { padding: 20px 35px; background: #fafafa; border-radius: 8px; margin: 10px; border: 1px solid #ebeef5; }
+        .section-title { color: #409EFF; font-size: 16px; margin-top: 20px; margin-bottom: 12px; border-bottom: 1px dashed #dcdfe6; padding-bottom: 5px; font-weight: bold; }
+        .full-text { font-size: 15px; color: #333; line-height: 1.8; white-space: pre-wrap; margin-bottom: 20px; }
+        .item-box { background: #fff; padding: 18px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #67C23A; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .en-text { font-size: 16px; color: #111; margin-bottom: 8px; font-weight: 500; }
+        .zh-text { font-size: 14px; color: #666; }
+
+        .listening-q-box { background: #fdf6ec; padding: 15px; border-radius: 8px; border: 1px solid #faecd8; color: #606266; }
+        .option-item { margin: 8px 0; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div id="app" style="display: flex; height: 100vh; width: 100%;">
+    <div class="sidebar">
+        <div class="logo">EduAdmin 教研中台</div>
+        <div class="menu-item" :class="{active: currentModule === 'reading'}" @click="currentModule = 'reading'">
+            <i class="el-icon-reading"></i> 阅读内容管理
+        </div>
+        <div class="menu-item" :class="{active: currentModule === 'listening'}" @click="currentModule = 'listening'">
+            <i class="el-icon-headset"></i> 听力考题管理
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <span><i class="el-icon-user-solid"></i> {{ adminName }}</span>
+            <span class="logout" @click="logout">退出系统</span>
+        </div>
+
+        <div class="content">
+            <el-card shadow="never" style="min-height: 85vh;">
+                <div class="action-bar">
+                    <el-tabs v-model="activeCategory" @tab-click="fetchList" style="flex: 1;">
+                        <el-tab-pane label="初中英语" name="初中"></el-tab-pane>
+                        <el-tab-pane label="高中英语" name="高中"></el-tab-pane>
+                        <el-tab-pane label="大学四级" name="四级"></el-tab-pane>
+                        <el-tab-pane label="大学六级" name="六级"></el-tab-pane>
+                        <el-tab-pane label="考研英语" name="考研"></el-tab-pane>
+                        <el-tab-pane label="雅思" name="雅思"></el-tab-pane>
+                        <el-tab-pane label="托福" name="托福"></el-tab-pane>
+                    </el-tabs>
+                    <div style="margin-left: 20px; margin-bottom: 15px;">
+                        <el-button type="primary" icon="el-icon-magic-stick" size="medium" @click="dialogAI = true">AI 一键生成内容</el-button>
+                    </div>
+                </div>
+
+                <el-table v-if="currentModule === 'reading'" :data="readingData" v-loading="loading" style="width: 100%" stripe>
+                    <el-table-column type="expand">
+                        <template slot-scope="props">
+                            <div class="detail-section">
+                                <div class="section-title">📖 英文全文</div>
+                                <div class="full-text">{{ parseContent(props.row.contentJson).fullTextEn }}</div>
+                                <div class="section-title">📝 全文译文</div>
+                                <div class="full-text">{{ parseContent(props.row.contentJson).fullTextZh }}</div>
+                                <div class="section-title">🎯 核心段落精读</div>
+                                <div class="item-box" v-for="(p, idx) in parseContent(props.row.contentJson).paragraphs" :key="idx">
+                                    <div class="en-text">{{ p.en }}</div>
+                                    <div class="zh-text">{{ p.zh }}</div>
+                                </div>
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="title" label="文章标题" width="280"></el-table-column>
+                    <el-table-column prop="summary" label="🎯 考点摘要"></el-table-column>
+                    <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
+                </el-table>
+
+                <el-table v-if="currentModule === 'listening'" :data="listeningData" v-loading="loading" style="width: 100%" stripe>
+                    <el-table-column type="expand">
+                        <template slot-scope="props">
+                            <div class="detail-section">
+                                <div class="section-title">🔊 听力原文 (Audio Script)</div>
+                                <div class="full-text">{{ parseContent(props.row.subtitlesJson).scriptEn }}</div>
+                                <div class="section-title">📝 原文翻译</div>
+                                <div class="full-text">{{ parseContent(props.row.subtitlesJson).scriptZh }}</div>
+                                <div class="section-title">❓ 听力选择题</div>
+                                <div class="listening-q-box">
+                                    <p><strong>Question:</strong> {{ parseContent(props.row.subtitlesJson).question }}</p>
+                                    <div class="option-item">A. {{ parseContent(props.row.subtitlesJson).optionA }}</div>
+                                    <div class="option-item">B. {{ parseContent(props.row.subtitlesJson).optionB }}</div>
+                                    <div class="option-item">C. {{ parseContent(props.row.subtitlesJson).optionC }}</div>
+                                    <div class="option-item">D. {{ parseContent(props.row.subtitlesJson).optionD }}</div>
+                                    <p style="color:#67C23A; font-weight:bold; margin-top:15px;">正确答案: {{ parseContent(props.row.subtitlesJson).answer }}</p>
+                                    <p style="font-size:13px; color:#909399;">解析: {{ parseContent(props.row.subtitlesJson).analysis }}</p>
+                                </div>
+                            </div>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="title" label="听力标题" width="300"></el-table-column>
+                    <el-table-column label="音频试听">
+                        <template slot-scope="scope">
+                            <el-button type="text" icon="el-icon-video-play" @click="playAudio(scope.row.audioUrl)">播放音频</el-button>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
+                </el-table>
+            </el-card>
+        </div>
+    </div>
+
+    <el-dialog :title="'🤖 AI 智能生成 - ' + (currentModule === 'reading' ? '阅读文章' : '听力考题')" :visible.sync="dialogAI" width="500px">
+        <el-form label-width="80px">
+            <el-form-item label="目标学段">
+                <el-tag type="info">{{ activeCategory }}</el-tag>
+            </el-form-item>
+            <el-form-item label="生成主题">
+                <el-input v-model="aiTopic" placeholder="例如：环境保护、未来的科技生活"></el-input>
+            </el-form-item>
+        </el-form>
+        <div slot="footer">
+            <el-button @click="dialogAI = false">取 消</el-button>
+            <el-button type="primary" @click="handleAIGenerate" :loading="isGenerating">
+                {{ isGenerating ? 'AI 深度创作中 (约15s)...' : '确认生成' }}
+            </el-button>
+        </div>
+    </el-dialog>
+</div>
+
+<script>
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                adminName: '管理员',
+                currentModule: 'reading', // 默认显示阅读管理
+                activeCategory: '初中',
+                readingData: [],
+                listeningData: [],
+                loading: false,
+                dialogAI: false,
+                isGenerating: false,
+                aiTopic: ''
+            }
+        },
+        watch: {
+            // 模块切换时重新加载
+            currentModule() { this.fetchList(); }
+        },
+        mounted() {
+            const user = localStorage.getItem('adminUser');
+            if (!user) { window.location.href = 'login.html'; return; }
+            this.adminName = JSON.parse(user).nickname || '超级管理员';
+            this.fetchList();
+        },
+        methods: {
+            logout() { localStorage.removeItem('adminUser'); window.location.href = 'login.html'; },
+
+            fetchList() {
+                this.loading = true;
+                const url = this.currentModule === 'reading'
+                    ? '/api/admin/material/reading/list'
+                    : '/api/admin/material/listening/list';
+
+                fetch(url + '?category=' + this.activeCategory)
+                    .then(res => res.json())
+                    .then(res => {
+                        this.loading = false;
+                        if(res.code === 200) {
+                            if(this.currentModule === 'reading') this.readingData = res.data;
+                            else this.listeningData = res.data;
+                        }
+                    });
+            },
+
+            parseContent(jsonStr) {
+                try {
+                    let obj = JSON.parse(jsonStr);
+                    // 兼容旧的纯数组数据
+                    if (Array.isArray(obj) && this.currentModule === 'reading') {
+                        return { fullTextEn: '(旧数据无全文)', fullTextZh: '(旧数据无全文)', paragraphs: obj };
+                    }
+                    return obj;
+                } catch(e) { return {}; }
+            },
+
+            handleAIGenerate() {
+                if(!this.aiTopic.trim()) { this.$message.warning('请输入主题内容'); return; }
+                this.isGenerating = true;
+
+                const apiUrl = this.currentModule === 'reading'
+                    ? '/api/admin/material/reading/ai-generate'
+                    : '/api/admin/material/listening/ai-generate';
+
+                fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category: this.activeCategory, title: this.aiTopic })
+                }).then(res => res.json()).then(res => {
+                    this.isGenerating = false;
+                    if(res.code === 200) {
+                        this.$message.success('恭喜！AI 生成并入库成功！');
+                        this.dialogAI = false;
+                        this.aiTopic = '';
+                        this.fetchList();
+                    } else {
+                        this.$message.error(res.msg);
+                    }
+                }).catch(e => {
+                    this.isGenerating = false;
+                    this.$message.error('请求超时，AI 思考时间较长，请稍后刷新列表查看');
+                });
+            },
+
+            playAudio(url) {
+                if(!url) return;
+                window.open(url, '_blank'); // 直接打开音频链接播放
+            }
+        }
+    })
+</script>
+</body>
+</html>

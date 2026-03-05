@@ -1,0 +1,25 @@
+page { background-color: #FFF; }
+.detail-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+.header-box { padding: 40rpx 40rpx 20rpx 40rpx; }
+.title { font-size: 44rpx; font-weight: bold; color: #111; line-height: 1.5; margin-bottom: 24rpx; }
+.summary { font-size: 28rpx; color: #07C160; background: #E8F5E9; padding: 20rpx; border-radius: 12rpx; line-height: 1.6; }
+
+/* 模式切换器 */
+.mode-switch { display: flex; justify-content: space-around; background: #F8F9FA; margin: 20rpx 40rpx; border-radius: 16rpx; padding: 10rpx; }
+.mode-item { padding: 16rpx 0; flex: 1; text-align: center; font-size: 28rpx; color: #666; font-weight: bold; border-radius: 12rpx; transition: all 0.2s; }
+.mode-item.active { background: #FFF; color: #07C160; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.05); }
+
+.content-box { padding: 30rpx 40rpx; animation: fadeIn 0.4s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10rpx); } to { opacity: 1; transform: translateY(0); } }
+
+/* 全文样式 */
+.full-text { font-size: 34rpx; color: #333; line-height: 1.8; letter-spacing: 1rpx; text-align: justify; }
+.full-text.zh { color: #555; }
+
+/* 段落精读样式 */
+.paragraph-card { background: #F8F9FA; border-radius: 20rpx; padding: 30rpx; margin-bottom: 40rpx; box-shadow: inset 0 2rpx 10rpx rgba(0,0,0,0.02); }
+.para-header { font-size: 24rpx; color: #FFF; background: #07C160; display: inline-block; padding: 4rpx 16rpx; border-radius: 8rpx; margin-bottom: 20rpx; font-weight: bold; }
+.en-para { font-size: 34rpx; color: #111; line-height: 1.6; display: block; margin-bottom: 20rpx; font-weight: 500; }
+.divider { height: 2rpx; background: dashed #DDD; margin: 20rpx 0; }
+.zh-para { font-size: 30rpx; color: #666; line-height: 1.6; display: block; }

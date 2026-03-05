@@ -1,25 +1,33 @@
 <view class="container">
-  <view class="tab-header">
-    <text class="tab active">听力精听</text>
-    <text class="tab">阅读精读</text>
+  <view class="module-switch">
+    <view class="mod-item {{currentModule === 'reading' ? 'active' : ''}}" bindtap="switchModule" data-mod="reading">📖 双语阅读</view>
+    <view class="mod-item {{currentModule === 'listening' ? 'active' : ''}}" bindtap="switchModule" data-mod="listening">🎧 听力精听</view>
   </view>
-  
-  <scroll-view scroll-y class="list-wrapper">
-    <view class="media-card">
-      <view class="cover"><text>BBC</text></view>
-      <view class="info">
-        <text class="title">BBC 6 Minute English: Tech</text>
-        <text class="desc">科技词汇专题 | 1205次收听</text>
-      </view>
-      <view class="play-btn">▶</view>
+
+  <scroll-view scroll-x="true" class="nav-bar">
+    <view class="nav-item {{currentCategory === item ? 'active' : ''}}"
+          wx:for="{{categories}}" wx:key="*this"
+          bindtap="switchCategory" data-category="{{item}}">
+      {{item}}
     </view>
-    <view class="media-card">
-      <view class="cover" style="background-color: #FF9F43;"><text>VOA</text></view>
-      <view class="info">
-        <text class="title">VOA Special English: Health</text>
-        <text class="desc">健康医疗专题 | 890次收听</text>
+  </scroll-view>
+
+  <scroll-view scroll-y="true" class="article-list">
+    <view class="empty-tip" wx:if="{{dataList.length === 0}}">
+      该分类下暂无内容，请到管理员后台生成哦~
+    </view>
+
+    <view class="article-card" wx:for="{{dataList}}" wx:key="id" bindtap="goToDetail" data-index="{{index}}">
+      <view class="card-title">{{item.title}}</view>
+      <view class="card-summary" wx:if="{{currentModule === 'reading'}}">🎯 {{item.summary}}</view>
+      <view class="card-summary" style="background:#FFF3E0; color:#FF9800;" wx:if="{{currentModule === 'listening'}}">🎵 包含听力音频与测试题</view>
+      
+      <view class="card-footer">
+        <text class="time">{{item.createTime}}</text>
+        <text class="read-btn" style="color:{{currentModule === 'reading' ? '#07C160' : '#FF9800'}}">
+          {{currentModule === 'reading' ? '开始阅读 ➔' : '开始听力 ➔'}}
+        </text>
       </view>
-      <view class="play-btn">▶</view>
     </view>
   </scroll-view>
 </view>

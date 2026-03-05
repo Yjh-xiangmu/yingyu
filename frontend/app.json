@@ -6,7 +6,9 @@
     "pages/exam/exam",
     "pages/my/my",
     "pages/doExam/doExam",
-    "pages/aiChat/aiChat"
+    "pages/aiChat/aiChat",
+    "pages/readingDetail/readingDetail",
+    "pages/listeningDetail/listeningDetail"
   ],
   "window": {
     "backgroundTextStyle": "light",

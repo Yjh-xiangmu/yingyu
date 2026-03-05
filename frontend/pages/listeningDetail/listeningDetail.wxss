@@ -1,0 +1,23 @@
+page { background-color: #F4F6F9; }
+.container { padding: 30rpx; }
+.player-card { background: #fff; border-radius: 20rpx; overflow: hidden; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05); margin-bottom: 30rpx; }
+.cover { width: 100%; height: 300rpx; }
+.controls { padding: 30rpx; text-align: center; }
+.play-btn { background: #FF9800; color: #fff; display: inline-block; padding: 20rpx 60rpx; border-radius: 50rpx; font-weight: bold; font-size: 32rpx; box-shadow: 0 8rpx 16rpx rgba(255,152,0,0.3); }
+.status-text { font-size: 24rpx; color: #999; margin-top: 15rpx; }
+
+.question-card, .analysis-card { background: #fff; border-radius: 20rpx; padding: 40rpx; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05); margin-bottom: 30rpx; }
+.q-title { font-size: 34rpx; font-weight: bold; color: #333; margin-bottom: 30rpx; line-height: 1.5; }
+.option { background: #F8F9FA; border: 2rpx solid #EEE; padding: 24rpx; border-radius: 12rpx; margin-bottom: 20rpx; font-size: 30rpx; color: #555; transition: all 0.2s; }
+.option.selected { border-color: #FF9800; background: #FFF3E0; color: #FF9800; }
+.option.correct { border-color: #67C23A; background: #F0F9EB; color: #67C23A; font-weight: bold; }
+.option.wrong { border-color: #F56C6C; background: #FEF0F0; color: #F56C6C; text-decoration: line-through; }
+.submit-btn { background: #FF9800; color: #fff; border-radius: 50rpx; margin-top: 30rpx; }
+
+.result-header { margin-bottom: 20rpx; }
+.answer-badge { background: #67C23A; color: #fff; padding: 8rpx 20rpx; border-radius: 8rpx; font-size: 26rpx; font-weight: bold; }
+.analysis-text { font-size: 28rpx; color: #666; line-height: 1.6; }
+.divider { height: 2rpx; background: #EEE; margin: 30rpx 0; }
+.section-title { font-size: 32rpx; font-weight: bold; color: #333; margin-bottom: 20rpx; border-left: 8rpx solid #FF9800; padding-left: 16rpx; }
+.script-en { font-size: 32rpx; color: #111; line-height: 1.8; display: block; margin-bottom: 20rpx; text-align: justify; }
+.script-zh { font-size: 28rpx; color: #888; line-height: 1.6; display: block; text-align: justify; }

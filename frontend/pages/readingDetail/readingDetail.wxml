@@ -1,0 +1,30 @@
+<view class="detail-container">
+  <view class="header-box">
+    <view class="title">{{article.title}}</view>
+    <view class="summary">🎯 {{article.summary}}</view>
+  </view>
+
+  <view class="mode-switch">
+    <view class="mode-item {{currentMode === 'en' ? 'active' : ''}}" bindtap="switchMode" data-mode="en">英文原版</view>
+    <view class="mode-item {{currentMode === 'zh' ? 'active' : ''}}" bindtap="switchMode" data-mode="zh">中文译文</view>
+    <view class="mode-item {{currentMode === 'study' ? 'active' : ''}}" bindtap="switchMode" data-mode="study">段落精读</view>
+  </view>
+
+  <view class="content-box" wx:if="{{currentMode === 'en'}}">
+    <text class="full-text" user-select="true">{{contentData.fullTextEn}}</text>
+  </view>
+
+  <view class="content-box" wx:if="{{currentMode === 'zh'}}">
+    <text class="full-text zh" user-select="true">{{contentData.fullTextZh}}</text>
+  </view>
+
+  <view class="content-box" wx:if="{{currentMode === 'study'}}">
+    <view class="paragraph-card" wx:for="{{contentData.paragraphs}}" wx:key="index">
+      <view class="para-header">精读段落 {{index + 1}}</view>
+      <text class="en-para" user-select="true">{{item.en}}</text>
+      <view class="divider"></view>
+      <text class="zh-para" user-select="true">{{item.zh}}</text>
+    </view>
+  </view>
+  
+  <view style="height: 100rpx;"></view> </view>
