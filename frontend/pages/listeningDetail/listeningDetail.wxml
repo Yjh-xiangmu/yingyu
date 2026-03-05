@@ -2,10 +2,18 @@
   <view class="player-card">
     <image class="cover" src="{{material.coverImg || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&q=80'}}" mode="aspectFill"></image>
     <view class="controls">
-      <view class="play-btn" bindtap="togglePlay">
-        {{ isPlaying ? '⏸ 暂停听力' : '▶️ 开始播放音频' }}
+      <view class="play-btn {{isLoading ? 'loading' : ''}}" bindtap="togglePlay">
+        <block wx:if="{{isLoading}}">⏳ 音频加载中...</block>
+        <block wx:elif="{{isPlaying}}">⏸ 暂停听力</block>
+        <block wx:else>▶️ 开始播放音频</block>
       </view>
       <view class="status-text" wx:if="{{isPlaying}}">正在播放听力原文，请注意听...</view>
+      <view class="audio-url-tip" wx:if="{{material && material.audioUrl}}">
+        音频地址已就绪
+      </view>
+      <view class="audio-url-tip error" wx:else>
+        ⚠️ 未找到音频地址
+      </view>
     </view>
   </view>
 
@@ -15,7 +23,7 @@
     <view class="option {{selectedAnswer === 'B' ? 'selected' : ''}} {{showResult && listenData.answer === 'B' ? 'correct' : ''}} {{showResult && selectedAnswer === 'B' && listenData.answer !== 'B' ? 'wrong' : ''}}" bindtap="selectOption" data-opt="B">B. {{listenData.optionB}}</view>
     <view class="option {{selectedAnswer === 'C' ? 'selected' : ''}} {{showResult && listenData.answer === 'C' ? 'correct' : ''}} {{showResult && selectedAnswer === 'C' && listenData.answer !== 'C' ? 'wrong' : ''}}" bindtap="selectOption" data-opt="C">C. {{listenData.optionC}}</view>
     <view class="option {{selectedAnswer === 'D' ? 'selected' : ''}} {{showResult && listenData.answer === 'D' ? 'correct' : ''}} {{showResult && selectedAnswer === 'D' && listenData.answer !== 'D' ? 'wrong' : ''}}" bindtap="selectOption" data-opt="D">D. {{listenData.optionD}}</view>
-    
+
     <button class="submit-btn" wx:if="{{selectedAnswer && !showResult}}" bindtap="submitAnswer">提交答案</button>
   </view>
 
@@ -24,7 +32,7 @@
       <text class="answer-badge">正确答案：{{listenData.answer}}</text>
     </view>
     <view class="analysis-text">📝 解析：{{listenData.analysis}}</view>
-    
+
     <view class="divider"></view>
     <view class="section-title">🔊 听力原文对照</view>
     <text class="script-en" user-select="true">{{listenData.scriptEn}}</text>

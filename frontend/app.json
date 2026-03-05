@@ -8,7 +8,11 @@
     "pages/doExam/doExam",
     "pages/aiChat/aiChat",
     "pages/readingDetail/readingDetail",
-    "pages/listeningDetail/listeningDetail"
+    "pages/listeningDetail/listeningDetail",
+    "pages/wrongBook/wrongBook",
+    "pages/statsPage/statsPage",
+    "pages/questionBank/questionBank",
+    "pages/redoExam/redoExam"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -22,22 +26,10 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      {
-        "pagePath": "pages/word/word",
-        "text": "首页"
-      },
-      {
-        "pagePath": "pages/study/study",
-        "text": "听读"
-      },
-      {
-        "pagePath": "pages/exam/exam",
-        "text": "刷题"
-      },
-      {
-        "pagePath": "pages/my/my",
-        "text": "我的"
-      }
+      { "pagePath": "pages/word/word",   "text": "首页" },
+      { "pagePath": "pages/study/study", "text": "听读" },
+      { "pagePath": "pages/exam/exam",   "text": "刷题" },
+      { "pagePath": "pages/my/my",       "text": "我的" }
     ]
   },
   "style": "v2",

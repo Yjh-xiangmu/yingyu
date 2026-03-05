@@ -14,19 +14,41 @@
   </view>
 
   <view class="menu">
-    <view class="menu-item">
-      <text>我的错题本</text>
-      <text class="arrow">〉</text>
+    <!-- 错题本入口 -->
+    <view class="menu-item" bindtap="goToWrongBook">
+      <view class="item-left">
+        <text class="item-icon">📝</text>
+        <text>我的错题本</text>
+      </view>
+      <view class="item-right">
+        <text class="badge" wx:if="{{wrongCount > 0}}">{{wrongCount}}</text>
+        <text class="arrow">〉</text>
+      </view>
     </view>
-    <view class="menu-item">
-      <text>学习数据统计</text>
-      <text class="arrow">〉</text>
+
+    <!-- 学习数据统计 -->
+    <view class="menu-item" bindtap="goToStats">
+      <view class="item-left">
+        <text class="item-icon">📊</text>
+        <text>学习数据统计</text>
+      </view>
+      <view class="item-right">
+        <text class="arrow">〉</text>
+      </view>
     </view>
+
+    <!-- 管理员入口 -->
     <view class="menu-item admin-item" wx:if="{{userInfo && userInfo.role === 1}}">
-      <text>进入后台管理系统</text>
-      <text class="arrow">〉</text>
+      <view class="item-left">
+        <text class="item-icon">⚙️</text>
+        <text>进入后台管理系统</text>
+      </view>
+      <view class="item-right">
+        <text class="arrow">〉</text>
+      </view>
     </view>
-    
+
+    <!-- 退出登录 -->
     <view class="menu-item logout-item" wx:if="{{userInfo}}" bindtap="handleLogout">
       <text>退出登录</text>
     </view>

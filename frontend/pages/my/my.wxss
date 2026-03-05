@@ -13,8 +13,17 @@
 .menu { background: #FFF; border-radius: 24rpx; padding: 0 30rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.03); }
 .menu-item { display: flex; justify-content: space-between; align-items: center; padding: 40rpx 10rpx; border-bottom: 2rpx solid #F5F7FA; font-size: 32rpx; color: #333; }
 .menu-item:last-child { border-bottom: none; }
+
+/* 左侧图标+文字 */
+.item-left { display: flex; align-items: center; gap: 16rpx; }
+.item-icon { font-size: 36rpx; }
+
+/* 右侧箭头+红点 */
+.item-right { display: flex; align-items: center; gap: 12rpx; }
 .arrow { color: #CCC; font-weight: bold; }
+.badge { background: #FF5A5F; color: #FFF; font-size: 22rpx; font-weight: bold; min-width: 40rpx; height: 40rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; padding: 0 10rpx; }
+
 .admin-item { color: #FF5A5F; font-weight: bold; }
-/* 退出登录按钮样式 */
-.logout-item { justify-content: center; color: #FF5A5F; font-weight: bold; border-top: 10rpx solid #F5F7FA; margin-top: 20rpx;}
-.logout-item .arrow { display: none; }
+
+/* 退出登录按钮 */
+.logout-item { justify-content: center; color: #FF5A5F; font-weight: bold; border-top: 10rpx solid #F5F7FA; margin-top: 20rpx; }

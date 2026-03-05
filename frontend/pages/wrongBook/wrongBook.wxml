@@ -1,0 +1,93 @@
+<view class="container">
+
+<!-- 顶部统计栏 -->
+<view class="header-bar">
+  <view class="stat-box">
+    <text class="stat-num">{{wrongList.length}}</text>
+    <text class="stat-label">待攻克错题</text>
+  </view>
+  <view class="tip-text">答对后可从错题本移除 ✓</view>
+</view>
+
+<!-- 加载中 -->
+<view class="loading-box" wx:if="{{isLoading}}">
+  <view class="loader"></view>
+  <text class="loading-text">加载错题中...</text>
+</view>
+
+<!-- 空状态 -->
+<view class="empty-box" wx:elif="{{wrongList.length === 0}}">
+  <text class="empty-icon">🎉</text>
+  <text class="empty-title">错题本空空如也</text>
+  <text class="empty-desc">去刷题挑战一下吧，答错的题会自动收录到这里</text>
+</view>
+
+<!-- 错题列表 -->
+<view class="wrong-list" wx:else>
+  <view class="wrong-card" wx:for="{{wrongList}}" wx:key="id">
+
+    <!-- 题目头部：点击展开/收起 -->
+    <view class="card-header" bindtap="toggleExpand" data-id="{{item.id}}">
+      <view class="header-left">
+        <view class="tag">{{item.topic || '综合'}}</view>
+        <text class="question-preview">{{item.content}}</text>
+      </view>
+      <view class="header-right">
+        <text class="my-wrong-ans">我答了 {{item.myAnswer}}</text>
+        <text class="arrow {{expandedId === item.id ? 'up' : ''}}">∨</text>
+      </view>
+    </view>
+
+    <!-- 展开内容 -->
+    <view class="card-body" wx:if="{{expandedId === item.id}}">
+
+      <!-- 完整题目 -->
+      <view class="full-question">{{item.content}}</view>
+
+      <!-- 选项列表 -->
+      <view class="options-wrap">
+        <view class="option-row {{reviewAnswer[item.id] === 'A' && reviewResult[item.id] === undefined ? 'selected' : ''}} {{reviewResult[item.id] !== undefined && item.answer === 'A' ? 'correct' : ''}} {{reviewResult[item.id] !== undefined && reviewAnswer[item.id] === 'A' && item.answer !== 'A' ? 'wrong' : ''}}"
+          bindtap="selectReviewOption" data-id="{{item.id}}" data-opt="A">
+          <text class="opt-badge">A</text>
+          <text class="opt-text">{{item.optionA}}</text>
+        </view>
+        <view class="option-row {{reviewAnswer[item.id] === 'B' && reviewResult[item.id] === undefined ? 'selected' : ''}} {{reviewResult[item.id] !== undefined && item.answer === 'B' ? 'correct' : ''}} {{reviewResult[item.id] !== undefined && reviewAnswer[item.id] === 'B' && item.answer !== 'B' ? 'wrong' : ''}}"
+          bindtap="selectReviewOption" data-id="{{item.id}}" data-opt="B">
+          <text class="opt-badge">B</text>
+          <text class="opt-text">{{item.optionB}}</text>
+        </view>
+        <view class="option-row {{reviewAnswer[item.id] === 'C' && reviewResult[item.id] === undefined ? 'selected' : ''}} {{reviewResult[item.id] !== undefined && item.answer === 'C' ? 'correct' : ''}} {{reviewResult[item.id] !== undefined && reviewAnswer[item.id] === 'C' && item.answer !== 'C' ? 'wrong' : ''}}"
+          bindtap="selectReviewOption" data-id="{{item.id}}" data-opt="C">
+          <text class="opt-badge">C</text>
+          <text class="opt-text">{{item.optionC}}</text>
+        </view>
+        <view class="option-row {{reviewAnswer[item.id] === 'D' && reviewResult[item.id] === undefined ? 'selected' : ''}} {{reviewResult[item.id] !== undefined && item.answer === 'D' ? 'correct' : ''}} {{reviewResult[item.id] !== undefined && reviewAnswer[item.id] === 'D' && item.answer !== 'D' ? 'wrong' : ''}}"
+          bindtap="selectReviewOption" data-id="{{item.id}}" data-opt="D">
+          <text class="opt-badge">D</text>
+          <text class="opt-text">{{item.optionD}}</text>
+        </view>
+      </view>
+
+      <!-- 提交按钮（未提交时显示） -->
+      <view class="btn-row" wx:if="{{reviewResult[item.id] === undefined}}">
+        <button class="submit-btn" bindtap="submitReview" data-id="{{item.id}}" data-answer="{{item.answer}}">提交答案</button>
+      </view>
+
+      <!-- 解析区（提交后显示） -->
+      <view class="analysis-box" wx:if="{{reviewResult[item.id] !== undefined}}">
+        <view class="analysis-header">
+          <text class="correct-ans">✅ 正确答案：{{item.answer}}</text>
+          <text class="result-tag {{reviewResult[item.id] ? 'green' : 'red'}}">{{reviewResult[item.id] ? '答对了！' : '再想想'}}</text>
+        </view>
+        <text class="analysis-text">💡 {{item.analysis}}</text>
+        <button class="remove-btn" wx:if="{{reviewResult[item.id]}}" bindtap="removeWrong" data-id="{{item.id}}">
+          已掌握，移出错题本 →
+        </button>
+      </view>
+
+    </view>
+  </view>
+</view>
+
+<view style="height: 60rpx;"></view>
+</view>

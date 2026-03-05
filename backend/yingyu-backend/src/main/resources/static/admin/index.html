@@ -311,8 +311,7 @@
 
             handleUploadSuccess(res, file) {
                 if (res.code === 200) {
-                    const baseUrl = window.location.origin;
-                    this.listeningForm.audioUrl = baseUrl + res.data;
+                    this.listeningForm.audioUrl = res.data;
                     this.$message.success('上传成功！真实网址已自动填入。');
                 } else {
                     this.$message.error('上传失败: ' + res.msg);

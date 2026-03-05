@@ -4,7 +4,12 @@ page { background-color: #F4F6F9; }
 .cover { width: 100%; height: 300rpx; }
 .controls { padding: 30rpx; text-align: center; }
 .play-btn { background: #FF9800; color: #fff; display: inline-block; padding: 20rpx 60rpx; border-radius: 50rpx; font-weight: bold; font-size: 32rpx; box-shadow: 0 8rpx 16rpx rgba(255,152,0,0.3); }
+/* ✅ 新增：loading 状态样式 */
+.play-btn.loading { background: #FFCC80; box-shadow: none; }
 .status-text { font-size: 24rpx; color: #999; margin-top: 15rpx; }
+/* ✅ 新增：音频地址状态提示 */
+.audio-url-tip { font-size: 22rpx; color: #67C23A; margin-top: 10rpx; }
+.audio-url-tip.error { color: #F56C6C; }
 
 .question-card, .analysis-card { background: #fff; border-radius: 20rpx; padding: 40rpx; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05); margin-bottom: 30rpx; }
 .q-title { font-size: 34rpx; font-weight: bold; color: #333; margin-bottom: 30rpx; line-height: 1.5; }

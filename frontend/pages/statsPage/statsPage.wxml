@@ -1,0 +1,105 @@
+<view class="container">
+
+<!-- 加载中 -->
+<view class="loading-box" wx:if="{{isLoading}}">
+  <view class="loader"></view>
+  <text class="loading-text">统计数据加载中...</text>
+</view>
+
+<block wx:else>
+
+  <!-- 顶部打卡横幅 -->
+  <view class="top-banner">
+    <view class="banner-item">
+      <text class="banner-num">{{streak}}</text>
+      <text class="banner-label">🔥 连续打卡(天)</text>
+    </view>
+    <view class="banner-divider"></view>
+    <view class="banner-item">
+      <text class="banner-num">{{totalDays}}</text>
+      <text class="banner-label">📅 累计学习(天)</text>
+    </view>
+    <view class="banner-divider"></view>
+    <view class="banner-item">
+      <text class="banner-num">{{todayLearned}}</text>
+      <text class="banner-label">⚡ 今日已背(词)</text>
+    </view>
+  </view>
+
+  <!-- 单词总掌握进度 -->
+  <view class="section-card">
+    <view class="section-title">📚 单词总掌握进度</view>
+    <view class="total-progress-wrap">
+      <view class="total-nums">
+        <text class="num-big">{{totalMastered}}</text>
+        <text class="num-sep"> / </text>
+        <text class="num-total">{{totalWords}} 词</text>
+      </view>
+      <view class="progress-bar-bg">
+        <view class="progress-bar-fill" style="width: {{totalRate}}%"></view>
+      </view>
+      <text class="progress-rate">整体掌握率 {{totalRate}}%</text>
+    </view>
+
+    <!-- 各词书细分 -->
+    <view class="word-book-list">
+      <view class="book-item" wx:for="{{wordProgress}}" wx:key="category">
+        <view class="book-header">
+          <text class="book-name">{{item.category}}</text>
+          <text class="book-rate">{{item.rate}}%</text>
+        </view>
+        <view class="mini-bar-bg">
+          <view class="mini-bar-fill" style="width: {{item.rate}}%; background: {{item.barColor}}"></view>
+        </view>
+        <view class="book-detail">
+          <text class="detail-text">已掌握 {{item.mastered}} 词</text>
+          <text class="detail-text warn" wx:if="{{item.needReview > 0}}">待复习 {{item.needReview}} 词</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{wordProgress.length === 0}}">暂无学习记录，去首页开始背单词吧～</view>
+    </view>
+  </view>
+
+  <!-- 错题统计 -->
+  <view class="section-card">
+    <view class="section-title">❌ 错题分析</view>
+    <view class="wrong-overview">
+      <view class="wrong-total-box">
+        <text class="wrong-total-num">{{wrongTotal}}</text>
+        <text class="wrong-total-label">待攻克错题总数</text>
+      </view>
+    </view>
+    <view wx:if="{{wrongByTopic.length > 0}}">
+      <view class="sub-title">高频错题 Top {{wrongByTopic.length}}</view>
+      <view class="topic-item" wx:for="{{wrongByTopic}}" wx:key="topic">
+        <view class="topic-left">
+          <text class="topic-rank">{{index + 1}}</text>
+          <text class="topic-name">{{item.topic}}</text>
+        </view>
+        <text class="topic-count">{{item.count}} 题</text>
+      </view>
+    </view>
+    <view class="empty-tip" wx:else>还没有错题记录，去刷题挑战一下吧～</view>
+  </view>
+
+  <!-- 听读完成情况 -->
+  <view class="section-card">
+    <view class="section-title">🎧 听读资源库</view>
+    <view class="listen-read-wrap">
+      <view class="lr-item blue">
+        <text class="lr-icon">📖</text>
+        <text class="lr-num">{{readingTotal}}</text>
+        <text class="lr-label">篇阅读文章</text>
+      </view>
+      <view class="lr-item orange">
+        <text class="lr-icon">🎵</text>
+        <text class="lr-num">{{listeningTotal}}</text>
+        <text class="lr-label">段听力素材</text>
+      </view>
+    </view>
+  </view>
+
+</block>
+
+<view style="height: 60rpx;"></view>
+</view>

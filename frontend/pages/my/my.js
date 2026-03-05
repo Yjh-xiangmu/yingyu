@@ -2,17 +2,66 @@ const app = getApp();
 
 Page({
   data: {
-    userInfo: null
+    userInfo: null,
+    wrongCount: 0
   },
-  
+
   onShow() {
-    // 每次进入这个页面，都重新检查一下有没有登录信息
     const user = wx.getStorageSync('user');
     if (user) {
       this.setData({ userInfo: user });
+      this.fetchWrongCount(user.id);
     } else {
-      this.setData({ userInfo: null });
+      this.setData({ userInfo: null, wrongCount: 0 });
     }
+  },
+
+  fetchWrongCount(userId) {
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/wrong/count`,
+      method: 'GET',
+      data: { userId: userId },
+      success: (res) => {
+        if (res.data.code === 200) {
+          this.setData({ wrongCount: res.data.data });
+        }
+      }
+    });
+  },
+
+  goToWrongBook() {
+    if (!this.data.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/wrongBook/wrongBook',
+      fail: (err) => {
+        wx.showModal({
+          title: '跳转失败',
+          content: '请确认 wrongBook 页面文件已创建并在 app.json 注册。错误：' + JSON.stringify(err),
+          showCancel: false
+        });
+      }
+    });
+  },
+
+  // ✅ 跳转到学习数据统计页
+  goToStats() {
+    if (!this.data.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/statsPage/statsPage',
+      fail: (err) => {
+        wx.showModal({
+          title: '跳转失败',
+          content: '请确认 statsPage 页面文件已创建并在 app.json 注册。错误：' + JSON.stringify(err),
+          showCancel: false
+        });
+      }
+    });
   },
 
   handleLogin() {
@@ -30,6 +79,7 @@ Page({
                 wx.showToast({ title: '登录成功', icon: 'success' });
                 this.setData({ userInfo: backendRes.data.data });
                 wx.setStorageSync('user', backendRes.data.data);
+                this.fetchWrongCount(backendRes.data.data.id);
               } else {
                 wx.showToast({ title: backendRes.data.msg, icon: 'none' });
               }
@@ -38,29 +88,23 @@ Page({
               wx.hideLoading();
               wx.showToast({ title: '网络请求失败', icon: 'none' });
             }
-          })
+          });
         }
       }
     });
   },
 
-  // 新增：退出登录逻辑
   handleLogout() {
     wx.showModal({
       title: '提示',
       content: '确定要退出当前账号吗？',
       success: (res) => {
         if (res.confirm) {
-          // 1. 清除本地缓存
           wx.removeStorageSync('user');
-          this.setData({ userInfo: null });
-          
-          // 2. 强制跳转到登录页 (关闭所有其他页面)
-          wx.reLaunch({
-            url: '/pages/login/login'
-          });
+          this.setData({ userInfo: null, wrongCount: 0 });
+          wx.reLaunch({ url: '/pages/login/login' });
         }
       }
     });
   }
-})
+});
