@@ -20,7 +20,6 @@
 
         .action-bar { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
 
-        /* 详情展示样式 */
         .detail-section { padding: 20px 35px; background: #fafafa; border-radius: 8px; margin: 10px; border: 1px solid #ebeef5; }
         .section-title { color: #409EFF; font-size: 16px; margin-top: 20px; margin-bottom: 12px; border-bottom: 1px dashed #dcdfe6; padding-bottom: 5px; font-weight: bold; }
         .full-text { font-size: 15px; color: #333; line-height: 1.8; white-space: pre-wrap; margin-bottom: 20px; }
@@ -30,6 +29,9 @@
 
         .listening-q-box { background: #fdf6ec; padding: 15px; border-radius: 8px; border: 1px solid #faecd8; color: #606266; }
         .option-item { margin: 8px 0; font-size: 14px; }
+
+        .manual-para-item { background: #fff; padding: 15px; border: 1px solid #DCDFE6; border-radius: 8px; margin-bottom: 15px; position: relative; }
+        .para-delete-btn { position: absolute; right: -10px; top: -10px; }
     </style>
 </head>
 <body>
@@ -63,7 +65,13 @@
                         <el-tab-pane label="托福" name="托福"></el-tab-pane>
                     </el-tabs>
                     <div style="margin-left: 20px; margin-bottom: 15px;">
-                        <el-button type="primary" icon="el-icon-magic-stick" size="medium" @click="dialogAI = true">AI 一键生成内容</el-button>
+                        <template v-if="currentModule === 'reading'">
+                            <el-button type="primary" icon="el-icon-magic-stick" size="medium" @click="dialogAI = true">AI 一键生成内容</el-button>
+                            <el-button type="warning" icon="el-icon-edit" size="medium" @click="dialogManualReading = true">手动录入阅读</el-button>
+                        </template>
+                        <template v-if="currentModule === 'listening'">
+                            <el-button type="success" icon="el-icon-upload" size="medium" @click="dialogManualListening = true">手动上传听力</el-button>
+                        </template>
                     </div>
                 </div>
 
@@ -112,7 +120,8 @@
                     <el-table-column prop="title" label="听力标题" width="300"></el-table-column>
                     <el-table-column label="音频试听">
                         <template slot-scope="scope">
-                            <el-button type="text" icon="el-icon-video-play" @click="playAudio(scope.row.audioUrl)">播放音频</el-button>
+                            <el-button v-if="scope.row.audioUrl && scope.row.audioUrl !== '无'" type="text" icon="el-icon-video-play" @click="playAudio(scope.row.audioUrl)">播放音频</el-button>
+                            <span v-else style="color:#999; font-size:12px;">暂无音频</span>
                         </template>
                     </el-table-column>
                     <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
@@ -127,14 +136,72 @@
                 <el-tag type="info">{{ activeCategory }}</el-tag>
             </el-form-item>
             <el-form-item label="生成主题">
-                <el-input v-model="aiTopic" placeholder="例如：环境保护、未来的科技生活"></el-input>
+                <el-input v-model="aiTopic" placeholder="例如：环境保护"></el-input>
             </el-form-item>
         </el-form>
         <div slot="footer">
             <el-button @click="dialogAI = false">取 消</el-button>
-            <el-button type="primary" @click="handleAIGenerate" :loading="isGenerating">
-                {{ isGenerating ? 'AI 深度创作中 (约15s)...' : '确认生成' }}
-            </el-button>
+            <el-button type="primary" @click="handleAIGenerate" :loading="isGenerating">确认生成</el-button>
+        </div>
+    </el-dialog>
+
+    <el-dialog title="📖 手动录入阅读文章" :visible.sync="dialogManualReading" width="750px">
+        <el-form label-width="100px" size="small">
+            <el-form-item label="文章标题"><el-input v-model="readingForm.title"></el-input></el-form-item>
+            <el-form-item label="考点摘要"><el-input v-model="readingForm.summary"></el-input></el-form-item>
+            <el-form-item label="英文全文"><el-input type="textarea" :rows="4" v-model="readingForm.fullTextEn"></el-input></el-form-item>
+            <el-form-item label="全文译文"><el-input type="textarea" :rows="4" v-model="readingForm.fullTextZh"></el-input></el-form-item>
+
+            <div class="section-title">🎯 核心段落精选</div>
+            <div v-for="(item, index) in readingForm.paragraphs" :key="index" class="manual-para-item">
+                <el-button class="para-delete-btn" type="danger" icon="el-icon-delete" circle size="mini" @click="removeReadingPara(index)"></el-button>
+                <el-form-item label="精选英文"><el-input type="textarea" v-model="item.en"></el-input></el-form-item>
+                <el-form-item label="精选中文"><el-input type="textarea" v-model="item.zh"></el-input></el-form-item>
+            </div>
+            <el-button type="dashed" icon="el-icon-plus" style="width: 100%; margin-top: 10px;" @click="addReadingPara">增加一段精选内容</el-button>
+        </el-form>
+        <div slot="footer">
+            <el-button @click="dialogManualReading = false">取 消</el-button>
+            <el-button type="warning" @click="submitManualReading">确认保存阅读</el-button>
+        </div>
+    </el-dialog>
+
+    <el-dialog title="🎧 手动录入听力素材" :visible.sync="dialogManualListening" width="650px">
+        <el-form label-width="100px" size="small">
+            <el-form-item label="听力标题"><el-input v-model="listeningForm.title"></el-input></el-form-item>
+
+            <el-form-item label="音频文件">
+                <el-upload
+                        action="/api/admin/material/listening/upload"
+                        :on-success="handleUploadSuccess"
+                        :before-upload="beforeUpload"
+                        :limit="1"
+                        accept=".mp3"
+                        :file-list="audioFileList">
+                    <el-button size="small" type="primary" icon="el-icon-upload">点击上传 MP3 音频文件</el-button>
+                </el-upload>
+                <el-input v-model="listeningForm.audioUrl" placeholder="上传成功后会自动填入真实链接，也可手动输入" style="margin-top: 10px;"></el-input>
+            </el-form-item>
+
+            <el-form-item label="听力原文"><el-input type="textarea" :rows="3" v-model="listeningForm.scriptEn"></el-input></el-form-item>
+            <el-form-item label="原文译文"><el-input type="textarea" :rows="2" v-model="listeningForm.scriptZh"></el-input></el-form-item>
+            <el-form-item label="听力问题"><el-input v-model="listeningForm.question"></el-input></el-form-item>
+            <el-row>
+                <el-col :span="12"><el-form-item label="选项 A"><el-input v-model="listeningForm.optionA"></el-input></el-form-item></el-col>
+                <el-col :span="12"><el-form-item label="选项 B"><el-input v-model="listeningForm.optionB"></el-input></el-form-item></el-col>
+                <el-col :span="12"><el-form-item label="选项 C"><el-input v-model="listeningForm.optionC"></el-input></el-form-item></el-col>
+                <el-col :span="12"><el-form-item label="选项 D"><el-input v-model="listeningForm.optionD"></el-input></el-form-item></el-col>
+            </el-row>
+            <el-form-item label="正确答案">
+                <el-radio-group v-model="listeningForm.answer">
+                    <el-radio label="A">A</el-radio><el-radio label="B">B</el-radio><el-radio label="C">C</el-radio><el-radio label="D">D</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="答案解析"><el-input type="textarea" v-model="listeningForm.analysis"></el-input></el-form-item>
+        </el-form>
+        <div slot="footer">
+            <el-button @click="dialogManualListening = false">取 消</el-button>
+            <el-button type="success" @click="submitManualListening">确认保存听力</el-button>
         </div>
     </el-dialog>
 </div>
@@ -145,18 +212,23 @@
         data() {
             return {
                 adminName: '管理员',
-                currentModule: 'reading', // 默认显示阅读管理
+                currentModule: 'reading',
                 activeCategory: '初中',
                 readingData: [],
                 listeningData: [],
                 loading: false,
                 dialogAI: false,
                 isGenerating: false,
-                aiTopic: ''
+                aiTopic: '',
+                dialogManualReading: false,
+                readingForm: { title: '', summary: '', fullTextEn: '', fullTextZh: '', paragraphs: [{en: '', zh: ''}] },
+
+                dialogManualListening: false,
+                audioFileList: [],
+                listeningForm: { title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' }
             }
         },
         watch: {
-            // 模块切换时重新加载
             currentModule() { this.fetchList(); }
         },
         mounted() {
@@ -170,25 +242,19 @@
 
             fetchList() {
                 this.loading = true;
-                const url = this.currentModule === 'reading'
-                    ? '/api/admin/material/reading/list'
-                    : '/api/admin/material/listening/list';
-
-                fetch(url + '?category=' + this.activeCategory)
-                    .then(res => res.json())
-                    .then(res => {
-                        this.loading = false;
-                        if(res.code === 200) {
-                            if(this.currentModule === 'reading') this.readingData = res.data;
-                            else this.listeningData = res.data;
-                        }
-                    });
+                const url = this.currentModule === 'reading' ? '/api/admin/material/reading/list' : '/api/admin/material/listening/list';
+                fetch(url + '?category=' + this.activeCategory).then(res => res.json()).then(res => {
+                    this.loading = false;
+                    if(res.code === 200) {
+                        if(this.currentModule === 'reading') this.readingData = res.data;
+                        else this.listeningData = res.data;
+                    }
+                });
             },
 
             parseContent(jsonStr) {
                 try {
                     let obj = JSON.parse(jsonStr);
-                    // 兼容旧的纯数组数据
                     if (Array.isArray(obj) && this.currentModule === 'reading') {
                         return { fullTextEn: '(旧数据无全文)', fullTextZh: '(旧数据无全文)', paragraphs: obj };
                     }
@@ -199,34 +265,91 @@
             handleAIGenerate() {
                 if(!this.aiTopic.trim()) { this.$message.warning('请输入主题内容'); return; }
                 this.isGenerating = true;
-
-                const apiUrl = this.currentModule === 'reading'
-                    ? '/api/admin/material/reading/ai-generate'
-                    : '/api/admin/material/listening/ai-generate';
-
+                const apiUrl = this.currentModule === 'reading' ? '/api/admin/material/reading/ai-generate' : '/api/admin/material/listening/ai-generate';
                 fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ category: this.activeCategory, title: this.aiTopic })
                 }).then(res => res.json()).then(res => {
                     this.isGenerating = false;
                     if(res.code === 200) {
-                        this.$message.success('恭喜！AI 生成并入库成功！');
-                        this.dialogAI = false;
-                        this.aiTopic = '';
-                        this.fetchList();
-                    } else {
-                        this.$message.error(res.msg);
+                        this.$message.success('生成成功');
+                        this.dialogAI = false; this.aiTopic = ''; this.fetchList();
                     }
-                }).catch(e => {
-                    this.isGenerating = false;
-                    this.$message.error('请求超时，AI 思考时间较长，请稍后刷新列表查看');
+                });
+            },
+
+            addReadingPara() { this.readingForm.paragraphs.push({en: '', zh: ''}); },
+            removeReadingPara(index) { this.readingForm.paragraphs.splice(index, 1); },
+            submitManualReading() {
+                const contentObj = {
+                    fullTextEn: this.readingForm.fullTextEn,
+                    fullTextZh: this.readingForm.fullTextZh,
+                    paragraphs: this.readingForm.paragraphs
+                };
+                const postData = {
+                    category: this.activeCategory, title: this.readingForm.title,
+                    summary: this.readingForm.summary, contentJson: JSON.stringify(contentObj)
+                };
+                fetch('/api/admin/material/reading/add-manual', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(postData)
+                }).then(res => res.json()).then(res => {
+                    if(res.code === 200) {
+                        this.$message.success('录入成功');
+                        this.dialogManualReading = false; this.fetchList();
+                    }
+                });
+            },
+
+            beforeUpload(file) {
+                const isMP3 = file.name.toLowerCase().endsWith('.mp3') || file.type === 'audio/mpeg';
+                if (!isMP3) {
+                    this.$message.error('只能上传 MP3 格式的音频文件！');
+                }
+                return isMP3;
+            },
+
+            handleUploadSuccess(res, file) {
+                if (res.code === 200) {
+                    const baseUrl = window.location.origin;
+                    this.listeningForm.audioUrl = baseUrl + res.data;
+                    this.$message.success('上传成功！真实网址已自动填入。');
+                } else {
+                    this.$message.error('上传失败: ' + res.msg);
+                }
+            },
+
+            submitManualListening() {
+                if (!this.listeningForm.audioUrl) {
+                    this.$message.warning('您还未上传或填写音频地址！');
+                    return;
+                }
+                const subtitlesObj = {
+                    scriptEn: this.listeningForm.scriptEn, scriptZh: this.listeningForm.scriptZh,
+                    question: this.listeningForm.question, answer: this.listeningForm.answer, analysis: this.listeningForm.analysis,
+                    optionA: this.listeningForm.optionA, optionB: this.listeningForm.optionB, optionC: this.listeningForm.optionC, optionD: this.listeningForm.optionD
+                };
+                const postData = {
+                    category: this.activeCategory, title: this.listeningForm.title, audioUrl: this.listeningForm.audioUrl,
+                    coverImg: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&q=80',
+                    subtitlesJson: JSON.stringify(subtitlesObj)
+                };
+                fetch('/api/admin/material/listening/add', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(postData)
+                }).then(res => res.json()).then(res => {
+                    if(res.code === 200) {
+                        this.$message.success('录入成功');
+                        this.dialogManualListening = false;
+                        this.listeningForm = { title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' };
+                        this.audioFileList = [];
+                        this.fetchList();
+                    }
                 });
             },
 
             playAudio(url) {
-                if(!url) return;
-                window.open(url, '_blank'); // 直接打开音频链接播放
+                if(url) window.open(url, '_blank');
             }
         }
     })
