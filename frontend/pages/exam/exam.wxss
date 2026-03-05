@@ -1,0 +1,30 @@
+page { background-color: #F4F6F9; height: 100vh; display: flex; flex-direction: column; }
+.exam-container { height: 100%; display: flex; flex-direction: column; }
+.header { padding: 40rpx 40rpx 20rpx 40rpx; background: #FFF; z-index: 10; box-shadow: 0 4rpx 10rpx rgba(0,0,0,0.02); }
+.title { font-size: 44rpx; font-weight: bold; color: #333; display: block; margin-bottom: 10rpx; }
+.subtitle { font-size: 26rpx; color: #999; }
+.main-content { flex: 1; display: flex; overflow: hidden; border-top: 2rpx solid #F0F0F0; }
+
+.left-menu { width: 220rpx; background: #F8F9FA; height: 100%; }
+.menu-item { height: 110rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; color: #666; position: relative; }
+.menu-item.active { background: #FFF; color: #07C160; font-weight: bold; }
+.menu-item.active::before { content: ''; position: absolute; left: 0; top: 30rpx; bottom: 30rpx; width: 8rpx; background: #07C160; border-radius: 0 8rpx 8rpx 0; }
+
+.right-content { flex: 1; background: #FFF; padding: 30rpx; height: 100%; box-sizing: border-box; }
+.group-title { font-size: 32rpx; font-weight: bold; color: #333; margin-bottom: 24rpx; padding-left: 16rpx; border-left: 8rpx solid #07C160; }
+.topic-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20rpx 0; margin-bottom: 50rpx; }
+.topic-card { width: 48%; background: #F8F9FA; border-radius: 16rpx; padding: 24rpx 20rpx; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; border: 2rpx solid transparent; transition: all 0.2s; }
+.topic-card:active { border-color: #07C160; background: #E8F5E9; }
+.topic-name { font-size: 26rpx; color: #444; font-weight: 500; flex: 1; line-height: 1.4; }
+.go-icon { font-size: 24rpx; color: #CCC; }
+
+/* AI 私教专区样式 */
+.custom-card { background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%); border-radius: 24rpx; padding: 40rpx; margin-bottom: 40rpx; box-shadow: 0 8rpx 20rpx rgba(56, 189, 248, 0.2); }
+.chat-card { background: linear-gradient(135deg, #F3E8FF 0%, #D8B4FE 100%); border-radius: 24rpx; padding: 40rpx; box-shadow: 0 8rpx 20rpx rgba(192, 132, 252, 0.2); transition: transform 0.2s; }
+.chat-card:active { transform: scale(0.98); }
+.card-title { font-size: 36rpx; font-weight: bold; color: #1E293B; display: block; margin-bottom: 16rpx; }
+.card-desc { font-size: 26rpx; color: #475569; line-height: 1.5; display: block; margin-bottom: 30rpx; }
+.custom-input { background: #FFF; height: 90rpx; border-radius: 16rpx; padding: 0 30rpx; font-size: 28rpx; margin-bottom: 30rpx; box-shadow: inset 0 2rpx 4rpx rgba(0,0,0,0.05); }
+.custom-btn { background: #0EA5E9; color: #FFF; font-weight: bold; border-radius: 45rpx; height: 90rpx; line-height: 90rpx; font-size: 32rpx; width: 100% !important; }
+.chat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16rpx; }
+.chat-header .go-icon { color: #7E22CE; font-weight: bold; background: rgba(255,255,255,0.5); padding: 8rpx 20rpx; border-radius: 30rpx; }

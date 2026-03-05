@@ -1,0 +1,48 @@
+.container { height: 100vh; display: flex; flex-direction: column; background-color: #F5F7FA; }
+
+/* Dashboard */
+.dashboard { padding: 40rpx; display: flex; flex-direction: column; align-items: center; }
+.plan-card { width: 100%; background: #FFF; border-radius: 24rpx; padding: 0 40rpx; margin-bottom: 60rpx; box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.02); }
+.plan-item { display: flex; justify-content: space-between; align-items: center; height: 120rpx; }
+.border-bottom { border-bottom: 2rpx solid #F5F7FA; }
+.plan-item .label { font-size: 32rpx; color: #333; font-weight: bold; }
+.value-box { display: flex; align-items: center; }
+.value-box .value { font-size: 32rpx; color: #27D085; font-weight: bold; margin-right: 10rpx; }
+.value-box .arrow { color: #CCC; font-size: 28rpx; }
+
+.progress-circle { width: 380rpx; height: 380rpx; border: 16rpx solid #27D085; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 80rpx; background: #FFF; box-shadow: 0 10rpx 30rpx rgba(39, 208, 133, 0.15); }
+.progress-circle .num { font-size: 90rpx; font-weight: bold; color: #27D085; }
+.progress-circle .label { font-size: 28rpx; color: #999; margin-top: 10rpx; }
+
+.start-btn { width: 85% !important; height: 100rpx; line-height: 100rpx; background: #27D085; color: #FFF; border-radius: 50rpx; font-size: 36rpx; font-weight: bold; box-shadow: 0 10rpx 20rpx rgba(39, 208, 133, 0.3); }
+
+/* Study & Spell Mode */
+.study-mode, .spell-mode { flex: 1; display: flex; flex-direction: column; background: #FFF; }
+.study-header { display: flex; justify-content: space-between; padding: 30rpx 40rpx; color: #999; font-size: 32rpx; border-bottom: 1rpx solid #F5F7FA; align-items: center; }
+.quit-btn { color: #666; font-weight: bold; }
+.warn-title { color: #FF5A5F; font-weight: bold; }
+
+.word-card, .spell-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40rpx; }
+.word-text { font-size: 90rpx; font-weight: bold; color: #333; margin-bottom: 40rpx; text-align: center; }
+.phonetic { font-size: 34rpx; color: #666; display: flex; align-items: center; background: #F5F7FA; padding: 12rpx 36rpx; border-radius: 40rpx; }
+.speaker { margin-left: 10rpx; font-size: 36rpx; }
+
+.translation-area { margin-top: 80rpx; font-size: 38rpx; color: #333; text-align: center; line-height: 1.6; padding: 0 40rpx; transition: opacity 0.3s; }
+.translation-area.hide { opacity: 0; pointer-events: none; }
+.translation-area.show { opacity: 1; }
+
+.bottom-action { display: flex; justify-content: space-between; padding: 40rpx; padding-bottom: 80rpx; gap: 30rpx; }
+.action-btn { flex: 1; height: 100rpx; border-radius: 50rpx; font-size: 36rpx; font-weight: bold; display: flex; align-items: center; justify-content: center; padding: 0; }
+.unknown { background: #FFF; color: #FF5A5F; border: 2rpx solid #FF5A5F; }
+.known { background: #27D085; color: #FFF; }
+.next-btn { background: #4385F4; color: #FFF; width: 100% !important; }
+
+/* 拼写模式特有样式 */
+.spell-trans { font-size: 44rpx; font-weight: bold; color: #333; text-align: center; margin-bottom: 80rpx; line-height: 1.5; }
+.spell-input { width: 100%; height: 100rpx; background: #F5F7FA; border-radius: 16rpx; padding: 0 30rpx; font-size: 40rpx; text-align: center; margin-bottom: 40rpx; font-weight: bold; color: #333; }
+.spell-error-tip { color: #FF5A5F; font-size: 30rpx; text-align: center; background: rgba(255,90,95,0.1); padding: 20rpx; border-radius: 12rpx; line-height: 1.5;}
+/* 新增：真实数据概览的样式 */
+.stats-overview { margin-top: -50rpx; margin-bottom: 60rpx; font-size: 26rpx; color: #8A8D99; display: flex; align-items: center; }
+.stats-overview .divider { margin: 0 20rpx; color: #E0E0E0; }
+/* 跳过拼写按钮样式 */
+.skip-btn { background: #F5F7FA; color: #999; border: none; font-size: 32rpx; margin-left: 30rpx; }

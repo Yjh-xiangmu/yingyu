@@ -1,0 +1,87 @@
+<view class="container">
+  <view class="dashboard" wx:if="{{studyState === 'home'}}">
+    <view class="plan-card">
+      <view class="plan-item border-bottom">
+        <text class="label">当前词书</text>
+        <picker bindchange="changeBook" value="{{categoryIndex}}" range="{{categories}}">
+          <view class="value-box">
+            <text class="value">{{currentCategory || '加载中...'}}</text>
+            <text class="arrow">〉</text>
+          </view>
+        </picker>
+      </view>
+      <view class="plan-item">
+        <text class="label">每日背词量</text>
+        <picker bindchange="changeGoal" value="{{goalIndex}}" range="{{goalOptions}}">
+          <view class="value-box">
+            <text class="value">{{dailyGoal}} 词 / 天</text>
+            <text class="arrow">〉</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="progress-circle">
+      <text class="num">{{stats.todayLearned || 0}}</text>
+      <text class="label">今日已背(词)</text>
+    </view>
+    
+    <view class="stats-overview" wx:if="{{stats}}">
+      <text>🔥 待复习: {{stats.needReview}} 词</text>
+      <text class="divider">|</text>
+      <text>📚 剩余新词: {{stats.remaining}} 词</text>
+    </view>
+
+    <button class="start-btn" bindtap="startStudy">开始学习</button>
+  </view>
+
+  <view class="study-mode" wx:if="{{studyState === 'learning'}}">
+    <view class="study-header">
+      <text class="quit-btn" bindtap="quitStudy">〈 退出</text>
+      <text class="progress-text">学习进度：{{currentIndex + 1}} / {{wordList.length}}</text>
+    </view>
+
+    <view class="word-card">
+      <text class="word-text">{{currentWord.wordName}}</text>
+      <view class="phonetic" bindtap="playAudio">
+        <text>英 [ {{currentWord.phoneticUk || '略'}} ]</text>
+        <text class="speaker">📢</text>
+      </view>
+
+      <view class="translation-area {{learnStep === 2 ? 'show' : 'hide'}}">
+        <text>{{currentWord.translation}}</text>
+      </view>
+    </view>
+
+    <view class="bottom-action">
+      <block wx:if="{{learnStep === 1}}">
+        <button class="action-btn unknown" bindtap="chooseUnknown" disabled="{{isSubmitting}}">不认识</button>
+        <button class="action-btn known" bindtap="chooseKnown" disabled="{{isSubmitting}}">认 识</button>
+      </block>
+      <block wx:if="{{learnStep === 2}}">
+        <button class="action-btn next-btn" bindtap="nextWord">记住了，下一个</button>
+      </block>
+    </view>
+  </view>
+
+  <view class="spell-mode" wx:if="{{studyState === 'spelling'}}">
+    <view class="study-header">
+      <text class="warn-title">错词拼写巩固环节</text>
+      <text class="progress-text">剩余错词：{{reviewList.length}}</text>
+    </view>
+
+    <view class="spell-card">
+      <view class="phonetic" bindtap="playAudio" style="margin-bottom: 40rpx;">
+        <text>🔊 点击听发音提示</text>
+      </view>
+      <text class="spell-trans">{{currentWord.translation}}</text>
+      <input class="spell-input" placeholder="请输入对应的英文单词..." value="{{spellValue}}" bindinput="onSpellInput" focus="{{true}}" />
+      <text class="spell-error-tip" wx:if="{{spellError}}">拼写错误！正确答案是: {{currentWord.wordName}}</text>
+    </view>
+
+    <view class="bottom-action">
+      <button class="action-btn next-btn" bindtap="checkSpell" style="flex: 2;">提交拼写</button>
+      <button class="action-btn skip-btn" bindtap="skipSpell" style="flex: 1;">下次复习</button>
+    </view>
+  </view>
+</view>

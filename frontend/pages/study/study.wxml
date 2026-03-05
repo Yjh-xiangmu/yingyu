@@ -1,0 +1,25 @@
+<view class="container">
+  <view class="tab-header">
+    <text class="tab active">听力精听</text>
+    <text class="tab">阅读精读</text>
+  </view>
+  
+  <scroll-view scroll-y class="list-wrapper">
+    <view class="media-card">
+      <view class="cover"><text>BBC</text></view>
+      <view class="info">
+        <text class="title">BBC 6 Minute English: Tech</text>
+        <text class="desc">科技词汇专题 | 1205次收听</text>
+      </view>
+      <view class="play-btn">▶</view>
+    </view>
+    <view class="media-card">
+      <view class="cover" style="background-color: #FF9F43;"><text>VOA</text></view>
+      <view class="info">
+        <text class="title">VOA Special English: Health</text>
+        <text class="desc">健康医疗专题 | 890次收听</text>
+      </view>
+      <view class="play-btn">▶</view>
+    </view>
+  </scroll-view>
+</view>

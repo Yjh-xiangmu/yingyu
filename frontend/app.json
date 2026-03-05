@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/word/word",
+    "pages/study/study",
+    "pages/exam/exam",
+    "pages/my/my",
+    "pages/doExam/doExam",
+    "pages/aiChat/aiChat"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "英语在线学习",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#27D085",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/word/word",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/study/study",
+        "text": "听读"
+      },
+      {
+        "pagePath": "pages/exam/exam",
+        "text": "刷题"
+      },
+      {
+        "pagePath": "pages/my/my",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

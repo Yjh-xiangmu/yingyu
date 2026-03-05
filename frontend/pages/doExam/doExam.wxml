@@ -1,0 +1,46 @@
+<view class="container">
+  <view class="header" wx:if="{{questionList.length > 0}}">
+    <text class="topic-tag">{{topic}}</text>
+    <text class="progress">{{currentIndex + 1}} / {{questionList.length}}</text>
+  </view>
+
+  <view class="loading-box" wx:if="{{isLoading}}">
+    <view class="loader"></view>
+    <text class="loading-text">AI老师正在为您实时命题中，请稍候约15秒...</text>
+  </view>
+
+  <view class="question-card" wx:if="{{!isLoading && questionList.length > 0}}">
+    <view class="content">{{currentQuestion.content}}</view>
+    
+    <view class="options-list">
+      <view class="option {{selectedAnswer === 'A' ? (isCorrect ? 'correct' : 'wrong') : (showAnswer && currentQuestion.answer === 'A' ? 'correct' : '')}}" bindtap="selectOption" data-opt="A">
+        <text class="opt-letter">A.</text>
+        <text class="opt-text">{{currentQuestion.optionA}}</text>
+      </view>
+      
+      <view class="option {{selectedAnswer === 'B' ? (isCorrect ? 'correct' : 'wrong') : (showAnswer && currentQuestion.answer === 'B' ? 'correct' : '')}}" bindtap="selectOption" data-opt="B">
+        <text class="opt-letter">B.</text>
+        <text class="opt-text">{{currentQuestion.optionB}}</text>
+      </view>
+
+      <view class="option {{selectedAnswer === 'C' ? (isCorrect ? 'correct' : 'wrong') : (showAnswer && currentQuestion.answer === 'C' ? 'correct' : '')}}" bindtap="selectOption" data-opt="C">
+        <text class="opt-letter">C.</text>
+        <text class="opt-text">{{currentQuestion.optionC}}</text>
+      </view>
+
+      <view class="option {{selectedAnswer === 'D' ? (isCorrect ? 'correct' : 'wrong') : (showAnswer && currentQuestion.answer === 'D' ? 'correct' : '')}}" bindtap="selectOption" data-opt="D">
+        <text class="opt-letter">D.</text>
+        <text class="opt-text">{{currentQuestion.optionD}}</text>
+      </view>
+    </view>
+
+    <view class="analysis-box" wx:if="{{showAnswer}}">
+      <view class="ans-header">
+        <text class="ans-label">正确答案: {{currentQuestion.answer}}</text>
+        <text class="my-ans {{isCorrect ? 'green' : 'red'}}">你的答案: {{selectedAnswer}}</text>
+      </view>
+      <text class="ans-detail">解析：{{currentQuestion.analysis}}</text>
+      <button class="next-btn" bindtap="nextQuestion">下一题</button>
+    </view>
+  </view>
+</view>

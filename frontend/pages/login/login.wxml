@@ -1,0 +1,11 @@
+<view class="login-container">
+  <view class="brand">
+    <image class="logo" src="/images/logo.png" mode="aspectFit"></image> <text class="app-name">英语在线学习系统</text>
+    <text class="slogan">每天进步一点点</text>
+  </view>
+
+  <view class="action-area">
+    <button class="wechat-btn" bindtap="doLogin">微信一键登录</button>
+    <text class="agreement">登录即代表同意《用户协议》与《隐私政策》</text>
+  </view>
+</view>

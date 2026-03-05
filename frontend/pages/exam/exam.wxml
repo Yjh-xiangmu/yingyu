@@ -1,0 +1,52 @@
+<view class="exam-container">
+  <view class="header">
+    <text class="title">系统化专项练习</text>
+    <text class="subtitle">哪里薄弱练哪里，AI为你定向出题</text>
+  </view>
+
+  <view class="main-content">
+    <scroll-view class="left-menu" scroll-y="true">
+      <block wx:for="{{categories}}" wx:key="id">
+        <view class="menu-item {{currentCategoryId === item.id ? 'active' : ''}}" 
+              bindtap="switchCategory" data-id="{{item.id}}">
+          <text>{{item.name}}</text>
+        </view>
+      </block>
+    </scroll-view>
+
+    <scroll-view class="right-content" scroll-y="true">
+      
+      <block wx:if="{{currentCategoryId !== 6}}">
+        <view class="topic-group" wx:for="{{currentTopics}}" wx:key="groupName" wx:for-item="group">
+          <view class="group-title">{{group.groupName}}</view>
+          <view class="topic-grid">
+            <view class="topic-card" wx:for="{{group.items}}" wx:key="*this" wx:for-item="topic"
+                  bindtap="startSpecialExam" data-topic="{{topic}}">
+              <text class="topic-name">{{topic}}</text>
+              <text class="go-icon">→</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:if="{{currentCategoryId === 6}}">
+        
+        <view class="custom-card">
+          <text class="card-title">🎯 自定义专属考点</text>
+          <text class="card-desc">找不到想练的知识点？直接告诉AI，立刻为你生成考卷！</text>
+          <input class="custom-input" placeholder="例如: 考研英语图表作文高频词汇" bindinput="onCustomInput" value="{{customTopic}}"/>
+          <button class="custom-btn" bindtap="startCustomExam">生成专属试题</button>
+        </view>
+
+        <view class="chat-card" bindtap="goToAIChat">
+          <view class="chat-header">
+            <text class="card-title">🤖 AI 英语私教助教</text>
+            <text class="go-icon">进入聊天室 →</text>
+          </view>
+          <text class="card-desc">遇到错题看不懂？想随时进行英语对话？直接提问，AI 老师 24 小时在线答疑解惑。</text>
+        </view>
+        
+      </block>
+    </scroll-view>
+  </view>
+</view>

@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ?????? root ??? MySQL ????????????? 123456 ?????
+    url: jdbc:mysql://localhost:3306/yingyu_db?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8
+    username: root
+    password: 123456
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # ?????? SQL ???????
+    map-underscore-to-camel-case: true # ???????? (? create_time ??? createTime)
+wechat:
+  miniapp:
+    appid: wx4f49c5ff62d98407
+    secret: 8a6e2a79b983447a28f01e098fa3d19f

@@ -1,0 +1,30 @@
+page { background-color: #F4F6F9; }
+.container { padding: 30rpx; display: flex; flex-direction: column; height: 100vh; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40rpx; }
+.topic-tag { background: #E1F5ED; color: #07C160; padding: 10rpx 20rpx; border-radius: 8rpx; font-size: 28rpx; font-weight: bold; }
+.progress { font-size: 32rpx; color: #999; font-weight: bold; }
+
+.loading-box { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.loader { border: 8rpx solid #f3f3f3; border-top: 8rpx solid #07C160; border-radius: 50%; width: 80rpx; height: 80rpx; animation: spin 1s linear infinite; margin-bottom: 30rpx; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.loading-text { color: #666; font-size: 28rpx; }
+
+.question-card { background: #FFF; border-radius: 24rpx; padding: 40rpx; box-shadow: 0 10rpx 30rpx rgba(0,0,0,0.05); }
+.content { font-size: 36rpx; color: #333; line-height: 1.6; margin-bottom: 50rpx; font-weight: bold; }
+.options-list { display: flex; flex-direction: column; gap: 30rpx; }
+.option { display: flex; align-items: center; padding: 30rpx; background: #F8F9FA; border-radius: 16rpx; border: 2rpx solid transparent; transition: all 0.2s; }
+.opt-letter { font-size: 36rpx; font-weight: bold; color: #666; margin-right: 20rpx; }
+.opt-text { font-size: 32rpx; color: #333; flex: 1; }
+
+/* 选对选错的高亮特效 */
+.option.correct { background: #E8F5E9; border-color: #4CAF50; }
+.option.correct .opt-letter, .option.correct .opt-text { color: #4CAF50; }
+.option.wrong { background: #FFEBEE; border-color: #F44336; }
+.option.wrong .opt-letter, .option.wrong .opt-text { color: #F44336; }
+
+.analysis-box { margin-top: 50rpx; border-top: 2rpx dashed #EEE; padding-top: 40rpx; animation: fadeIn 0.5s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10rpx); } to { opacity: 1; transform: translateY(0); } }
+.ans-header { display: flex; justify-content: space-between; margin-bottom: 20rpx; font-size: 32rpx; font-weight: bold; }
+.green { color: #4CAF50; } .red { color: #F44336; }
+.ans-detail { font-size: 30rpx; color: #666; line-height: 1.6; display: block; margin-bottom: 40rpx; }
+.next-btn { background: #07C160; color: #FFF; border-radius: 50rpx; font-size: 32rpx; width: 100% !important; }
