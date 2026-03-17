@@ -1,0 +1,28 @@
+<view class="container">
+  <view class="main-title">已背诵单词 (共 {{totalCount}} 词)</view>
+
+  <view wx:if="{{groupedWords.length === 0}}" class="empty">暂无已背单词，快去学习吧！</view>
+
+  <block wx:for="{{groupedWords}}" wx:key="category" wx:for-item="group" wx:for-index="index">
+    <view class="category-section">
+      
+      <view class="category-header" bindtap="toggleExpand" data-index="{{index}}">
+        <view class="header-left">
+          <text class="tag">{{group.category}}</text>
+        </view>
+        <view class="header-right">
+          <text class="count">已背 {{group.words.length}} 词</text>
+          <text class="arrow {{group.isExpanded ? 'arrow-down' : ''}}">〉</text>
+        </view>
+      </view>
+
+      <view class="word-list" wx:if="{{group.isExpanded}}">
+        <view class="word-item" wx:for="{{group.words}}" wx:key="id" wx:for-item="word">
+          <view class="word-en">{{word.wordName}}</view>
+          <view class="word-zh">{{word.translation}}</view>
+        </view>
+      </view>
+      
+    </view>
+  </block>
+</view>

@@ -7,7 +7,7 @@ import com.example.yingyu.entity.Word;
 import com.example.yingyu.service.WordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
+import com.example.yingyu.mapper.WordMapper;
 import java.util.List;
 
 @RestController
@@ -16,7 +16,15 @@ public class WordController {
 
     @Autowired
     private WordService wordService;
+    @Autowired
+    private WordMapper wordMapper;
 
+    // ====== 新增：查询当前用户已背诵的单词 ======
+    @GetMapping("/learned")
+    public Result<List<Word>> getLearnedWords(@RequestParam("userId") Long userId) {
+        List<Word> list = wordMapper.getLearnedWordsByUserId(userId);
+        return Result.success(list);
+    }
     /**
      * 获取所有词库分类列表
      */

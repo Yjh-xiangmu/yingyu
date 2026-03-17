@@ -7,6 +7,7 @@ import com.example.yingyu.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -21,7 +22,6 @@ public class AdminUserController {
         String username = params.get("username");
         String password = params.get("password");
 
-        // 查询数据库中账号密码匹配，且 role = 1 (超级管理员) 的用户
         User admin = userService.getOne(new QueryWrapper<User>()
                 .eq("username", username)
                 .eq("password", password)
@@ -32,5 +32,18 @@ public class AdminUserController {
         } else {
             return Result.error("用户名或密码错误，或无管理员权限");
         }
+    }
+
+    // ====== 新增：获取所有用户列表 ======
+    @GetMapping("/user/list")
+    public Result<List<User>> listUsers() {
+        return Result.success(userService.list());
+    }
+
+    // ====== 新增：删除单个用户 ======
+    @DeleteMapping("/user/delete/{id}")
+    public Result<String> deleteUser(@PathVariable Integer id) {
+        userService.removeById(id);
+        return Result.success("删除成功");
     }
 }

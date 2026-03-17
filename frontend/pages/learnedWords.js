@@ -1,4 +1,4 @@
-// pages/my.js
+// pages/learnedWords.js
 Page({
 
   /**

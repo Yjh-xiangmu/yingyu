@@ -44,6 +44,9 @@
         <div class="menu-item" :class="{active: currentModule === 'listening'}" @click="currentModule = 'listening'">
             <i class="el-icon-headset"></i> 听力考题管理
         </div>
+        <div class="menu-item" :class="{active: currentModule === 'user'}" @click="currentModule = 'user'">
+            <i class="el-icon-user"></i> 用户账号管理
+        </div>
     </div>
 
     <div class="main">
@@ -54,7 +57,7 @@
 
         <div class="content">
             <el-card shadow="never" style="min-height: 85vh;">
-                <div class="action-bar">
+                <div class="action-bar" v-if="currentModule !== 'user'">
                     <el-tabs v-model="activeCategory" @tab-click="fetchList" style="flex: 1;">
                         <el-tab-pane label="初中英语" name="初中"></el-tab-pane>
                         <el-tab-pane label="高中英语" name="高中"></el-tab-pane>
@@ -125,6 +128,24 @@
                         </template>
                     </el-table-column>
                     <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
+                </el-table>
+
+                <el-table v-if="currentModule === 'user'" :data="userData" v-loading="loading" style="width: 100%" stripe>
+                    <el-table-column prop="id" label="用户ID" width="100"></el-table-column>
+                    <el-table-column prop="nickname" label="微信昵称"></el-table-column>
+                    <el-table-column prop="username" label="系统账号(如有)"></el-table-column>
+                    <el-table-column label="头像">
+                        <template slot-scope="scope">
+                            <img v-if="scope.row.avatarUrl" :src="scope.row.avatarUrl" style="width: 40px; height: 40px; border-radius: 50%;">
+                            <span v-else style="color: #999; font-size: 12px;">无</span>
+                        </template>
+                    </el-table-column>
+                    <el-table-column prop="createTime" label="注册时间"></el-table-column>
+                    <el-table-column label="操作" width="150">
+                        <template slot-scope="scope">
+                            <el-button type="danger" size="mini" icon="el-icon-delete" @click="deleteUser(scope.row.id)">删除用户</el-button>
+                        </template>
+                    </el-table-column>
                 </el-table>
             </el-card>
         </div>
@@ -216,6 +237,7 @@
                 activeCategory: '初中',
                 readingData: [],
                 listeningData: [],
+                userData: [], // 新增：存放用户数据的数组
                 loading: false,
                 dialogAI: false,
                 isGenerating: false,
@@ -242,6 +264,19 @@
 
             fetchList() {
                 this.loading = true;
+
+                // 处理用户管理模块的数据请求
+                if (this.currentModule === 'user') {
+                    fetch('/api/admin/user/list').then(res => res.json()).then(res => {
+                        this.loading = false;
+                        if (res.code === 200) {
+                            this.userData = res.data;
+                        }
+                    });
+                    return; // 查询完用户直接返回，不走下面的代码
+                }
+
+                // 处理阅读和听力模块的数据请求
                 const url = this.currentModule === 'reading' ? '/api/admin/material/reading/list' : '/api/admin/material/listening/list';
                 fetch(url + '?category=' + this.activeCategory).then(res => res.json()).then(res => {
                     this.loading = false;
@@ -250,6 +285,25 @@
                         else this.listeningData = res.data;
                     }
                 });
+            },
+
+            // 新增：删除用户方法
+            deleteUser(id) {
+                this.$confirm('确定要永久删除该用户吗?', '系统提示', {
+                    confirmButtonText: '确定',
+                    cancelButtonText: '取消',
+                    type: 'warning'
+                }).then(() => {
+                    fetch('/api/admin/user/delete/' + id, { method: 'DELETE' })
+                        .then(res => res.json()).then(res => {
+                        if(res.code === 200) {
+                            this.$message.success('用户删除成功');
+                            this.fetchList(); // 重新加载列表
+                        } else {
+                            this.$message.error('删除失败：' + res.msg);
+                        }
+                    });
+                }).catch(() => {});
             },
 
             parseContent(jsonStr) {

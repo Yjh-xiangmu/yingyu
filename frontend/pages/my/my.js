@@ -46,7 +46,6 @@ Page({
     });
   },
 
-  // ✅ 跳转到学习数据统计页
   goToStats() {
     if (!this.data.userInfo) {
       wx.showToast({ title: '请先登录', icon: 'none' });
@@ -60,6 +59,20 @@ Page({
           content: '请确认 statsPage 页面文件已创建并在 app.json 注册。错误：' + JSON.stringify(err),
           showCancel: false
         });
+      }
+    });
+  },
+
+  // 新增：跳转到已背单词页
+  goToLearnedWords() {
+    if (!this.data.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/learnedWords/learnedWords',
+      fail: () => {
+        wx.showToast({ title: '页面暂未创建，请先在 app.json 中注册', icon: 'none' });
       }
     });
   },

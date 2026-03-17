@@ -1,0 +1,103 @@
+.container { 
+  padding: 20px; 
+  background-color: #f5f7fa;
+  min-height: 100vh;
+}
+
+.main-title { 
+  font-size: 20px; 
+  font-weight: bold; 
+  margin-bottom: 25px; 
+  color: #333; 
+  text-align: center; 
+}
+
+/* 整个分类变成一个白色的圆角卡片 */
+.category-section {
+  margin-bottom: 15px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+
+/* 点击的标题区域 */
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 15px;
+  transition: background-color 0.2s;
+}
+
+/* 按下时的颜色反馈 */
+.category-header:active {
+  background-color: #fafafa;
+}
+
+.header-left {
+  border-left: 4px solid #1890ff;
+  padding-left: 10px;
+}
+
+.tag {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+.count {
+  font-size: 14px;
+  color: #666;
+  margin-right: 10px;
+}
+
+/* 右侧箭头及旋转动画 */
+.arrow {
+  font-size: 14px;
+  color: #ccc;
+  transition: transform 0.3s ease;
+}
+
+.arrow-down {
+  transform: rotate(90deg);
+}
+
+/* 内部单词列表的样式 */
+.word-list {
+  padding: 0 15px 15px 15px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.word-item { 
+  padding: 12px 0; 
+  border-bottom: 1px dashed #eee; 
+}
+
+.word-item:last-child {
+  border-bottom: none;
+}
+
+.word-en { 
+  font-size: 17px; 
+  font-weight: bold; 
+  color: #1890ff; 
+}
+
+.word-zh { 
+  font-size: 14px; 
+  color: #666; 
+  margin-top: 4px; 
+  line-height: 1.4;
+}
+
+.empty { 
+  text-align: center; 
+  color: #999; 
+  margin-top: 50px; 
+}
