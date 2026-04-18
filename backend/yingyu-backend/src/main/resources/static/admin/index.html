@@ -37,15 +37,21 @@
 <body>
 <div id="app" style="display: flex; height: 100vh; width: 100%;">
     <div class="sidebar">
-        <div class="logo">EduAdmin 教研中台</div>
-        <div class="menu-item" :class="{active: currentModule === 'reading'}" @click="currentModule = 'reading'">
+        <div class="logo">英语管理中台</div>
+        <div class="menu-item" :class="{active: currentModule === 'reading'}" @click="switchModule('reading')">
             <i class="el-icon-reading"></i> 阅读内容管理
         </div>
-        <div class="menu-item" :class="{active: currentModule === 'listening'}" @click="currentModule = 'listening'">
+        <div class="menu-item" :class="{active: currentModule === 'listening'}" @click="switchModule('listening')">
             <i class="el-icon-headset"></i> 听力考题管理
         </div>
-        <div class="menu-item" :class="{active: currentModule === 'user'}" @click="currentModule = 'user'">
+        <div class="menu-item" :class="{active: currentModule === 'word'}" @click="switchModule('word')">
+            <i class="el-icon-collection"></i> 词汇库管理
+        </div>
+        <div class="menu-item" :class="{active: currentModule === 'user'}" @click="switchModule('user')">
             <i class="el-icon-user"></i> 用户账号管理
+        </div>
+        <div class="menu-item" :class="{active: currentModule === 'feedback'}" @click="switchModule('feedback')">
+            <i class="el-icon-chat-line-square"></i> 意见反馈管理
         </div>
     </div>
 
@@ -57,8 +63,9 @@
 
         <div class="content">
             <el-card shadow="never" style="min-height: 85vh;">
-                <div class="action-bar" v-if="currentModule !== 'user'">
-                    <el-tabs v-model="activeCategory" @tab-click="fetchList" style="flex: 1;">
+                <div class="action-bar" v-if="['reading', 'listening', 'word'].includes(currentModule)">
+                    <el-tabs v-model="activeCategory" @tab-click="handleCategoryChange" style="flex: 1;">
+                        <el-tab-pane label="全部内容" name="全部"></el-tab-pane>
                         <el-tab-pane label="初中英语" name="初中"></el-tab-pane>
                         <el-tab-pane label="高中英语" name="高中"></el-tab-pane>
                         <el-tab-pane label="大学四级" name="四级"></el-tab-pane>
@@ -69,11 +76,14 @@
                     </el-tabs>
                     <div style="margin-left: 20px; margin-bottom: 15px;">
                         <template v-if="currentModule === 'reading'">
-                            <el-button type="primary" icon="el-icon-magic-stick" size="medium" @click="dialogAI = true">AI 一键生成内容</el-button>
-                            <el-button type="warning" icon="el-icon-edit" size="medium" @click="dialogManualReading = true">手动录入阅读</el-button>
+                            <el-button type="primary" icon="el-icon-magic-stick" size="medium" @click="dialogAI = true">AI 一键生成</el-button>
+                            <el-button type="warning" icon="el-icon-edit" size="medium" @click="openReadingDialog(null)">手动录入阅读</el-button>
                         </template>
                         <template v-if="currentModule === 'listening'">
-                            <el-button type="success" icon="el-icon-upload" size="medium" @click="dialogManualListening = true">手动上传听力</el-button>
+                            <el-button type="success" icon="el-icon-upload" size="medium" @click="openListeningDialog(null)">手动上传听力</el-button>
+                        </template>
+                        <template v-if="currentModule === 'word'">
+                            <el-button type="primary" icon="el-icon-plus" size="medium" @click="openWordDialog(null)">添加单词</el-button>
                         </template>
                     </div>
                 </div>
@@ -97,6 +107,12 @@
                     <el-table-column prop="title" label="文章标题" width="280"></el-table-column>
                     <el-table-column prop="summary" label="🎯 考点摘要"></el-table-column>
                     <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
+                    <el-table-column label="操作" width="150">
+                        <template slot-scope="scope">
+                            <el-button type="primary" size="mini" @click="openReadingDialog(scope.row)">修改</el-button>
+                            <el-button type="danger" size="mini" @click="deleteItem('reading', scope.row.id)">删除</el-button>
+                        </template>
+                    </el-table-column>
                 </el-table>
 
                 <el-table v-if="currentModule === 'listening'" :data="listeningData" v-loading="loading" style="width: 100%" stripe>
@@ -128,7 +144,39 @@
                         </template>
                     </el-table-column>
                     <el-table-column prop="createTime" label="录入时间" width="180"></el-table-column>
+                    <el-table-column label="操作" width="150">
+                        <template slot-scope="scope">
+                            <el-button type="primary" size="mini" @click="openListeningDialog(scope.row)">修改</el-button>
+                            <el-button type="danger" size="mini" @click="deleteItem('listening', scope.row.id)">删除</el-button>
+                        </template>
+                    </el-table-column>
                 </el-table>
+
+                <div v-if="currentModule === 'word'">
+                    <el-table :data="wordData" v-loading="loading" style="width: 100%" stripe>
+                        <el-table-column prop="wordName" label="单词" width="180" style="font-weight: bold;"></el-table-column>
+                        <el-table-column prop="phoneticUk" label="音标" width="180"></el-table-column>
+                        <el-table-column prop="translation" label="翻译"></el-table-column>
+                        <el-table-column prop="category" label="数据库原分类" width="180"></el-table-column>
+                        <el-table-column label="操作" width="150">
+                            <template slot-scope="scope">
+                                <el-button type="primary" size="mini" @click="openWordDialog(scope.row)">修改</el-button>
+                                <el-button type="danger" size="mini" @click="deleteItem('word', scope.row.id)">删除</el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <el-pagination
+                            background
+                            layout="total, sizes, prev, pager, next, jumper"
+                            :total="totalWords"
+                            :page-size="pageSize"
+                            :page-sizes="[20, 50, 100, 200]"
+                            :current-page="currentPage"
+                            @current-change="handlePageChange"
+                            @size-change="handleSizeChange"
+                            style="margin-top: 20px; text-align: right;">
+                    </el-pagination>
+                </div>
 
                 <el-table v-if="currentModule === 'user'" :data="userData" v-loading="loading" style="width: 100%" stripe>
                     <el-table-column prop="id" label="用户ID" width="100"></el-table-column>
@@ -143,7 +191,20 @@
                     <el-table-column prop="createTime" label="注册时间"></el-table-column>
                     <el-table-column label="操作" width="150">
                         <template slot-scope="scope">
-                            <el-button type="danger" size="mini" icon="el-icon-delete" @click="deleteUser(scope.row.id)">删除用户</el-button>
+                            <el-button type="danger" size="mini" icon="el-icon-delete" @click="deleteItem('user', scope.row.id)">删除用户</el-button>
+                        </template>
+                    </el-table-column>
+                </el-table>
+
+                <el-table v-if="currentModule === 'feedback'" :data="feedbackData" v-loading="loading" style="width: 100%" stripe>
+                    <el-table-column prop="id" label="反馈ID" width="100"></el-table-column>
+                    <el-table-column prop="userId" label="用户ID" width="100"></el-table-column>
+                    <el-table-column prop="content" label="反馈内容"></el-table-column>
+                    <el-table-column prop="contact" label="联系方式" width="200"></el-table-column>
+                    <el-table-column prop="createTime" label="反馈时间" width="180"></el-table-column>
+                    <el-table-column label="操作" width="120">
+                        <template slot-scope="scope">
+                            <el-button type="danger" size="mini" @click="deleteItem('feedback', scope.row.id)">删除</el-button>
                         </template>
                     </el-table-column>
                 </el-table>
@@ -154,7 +215,7 @@
     <el-dialog :title="'🤖 AI 智能生成 - ' + (currentModule === 'reading' ? '阅读文章' : '听力考题')" :visible.sync="dialogAI" width="500px">
         <el-form label-width="80px">
             <el-form-item label="目标学段">
-                <el-tag type="info">{{ activeCategory }}</el-tag>
+                <el-tag type="info">{{ activeCategory === '全部' ? '初中英语' : activeCategory }}</el-tag>
             </el-form-item>
             <el-form-item label="生成主题">
                 <el-input v-model="aiTopic" placeholder="例如：环境保护"></el-input>
@@ -166,7 +227,7 @@
         </div>
     </el-dialog>
 
-    <el-dialog title="📖 手动录入阅读文章" :visible.sync="dialogManualReading" width="750px">
+    <el-dialog :title="readingForm.id ? '📖 修改阅读文章' : '📖 手动录入阅读文章'" :visible.sync="dialogManualReading" width="750px">
         <el-form label-width="100px" size="small">
             <el-form-item label="文章标题"><el-input v-model="readingForm.title"></el-input></el-form-item>
             <el-form-item label="考点摘要"><el-input v-model="readingForm.summary"></el-input></el-form-item>
@@ -187,23 +248,15 @@
         </div>
     </el-dialog>
 
-    <el-dialog title="🎧 手动录入听力素材" :visible.sync="dialogManualListening" width="650px">
+    <el-dialog :title="listeningForm.id ? '🎧 修改听力素材' : '🎧 手动录入听力素材'" :visible.sync="dialogManualListening" width="650px">
         <el-form label-width="100px" size="small">
             <el-form-item label="听力标题"><el-input v-model="listeningForm.title"></el-input></el-form-item>
-
             <el-form-item label="音频文件">
-                <el-upload
-                        action="/api/admin/material/listening/upload"
-                        :on-success="handleUploadSuccess"
-                        :before-upload="beforeUpload"
-                        :limit="1"
-                        accept=".mp3"
-                        :file-list="audioFileList">
+                <el-upload action="/api/admin/material/listening/upload" :on-success="handleUploadSuccess" :before-upload="beforeUpload" :limit="1" accept=".mp3" :file-list="audioFileList">
                     <el-button size="small" type="primary" icon="el-icon-upload">点击上传 MP3 音频文件</el-button>
                 </el-upload>
                 <el-input v-model="listeningForm.audioUrl" placeholder="上传成功后会自动填入真实链接，也可手动输入" style="margin-top: 10px;"></el-input>
             </el-form-item>
-
             <el-form-item label="听力原文"><el-input type="textarea" :rows="3" v-model="listeningForm.scriptEn"></el-input></el-form-item>
             <el-form-item label="原文译文"><el-input type="textarea" :rows="2" v-model="listeningForm.scriptZh"></el-input></el-form-item>
             <el-form-item label="听力问题"><el-input v-model="listeningForm.question"></el-input></el-form-item>
@@ -225,6 +278,30 @@
             <el-button type="success" @click="submitManualListening">确认保存听力</el-button>
         </div>
     </el-dialog>
+
+    <el-dialog :title="wordForm.id ? '修改单词' : '添加单词'" :visible.sync="dialogWord" width="500px">
+        <el-form label-width="80px">
+            <el-form-item label="所属分类">
+                <el-select v-model="wordForm.category" placeholder="请选择标准的数据库分类" style="width: 100%;">
+                    <el-option label="初中 (1-初中-顺序)" value="1-初中-顺序"></el-option>
+                    <el-option label="高中 (2-高中-顺序)" value="2-高中-顺序"></el-option>
+                    <el-option label="四级 (3-CET4-顺序)" value="3-CET4-顺序"></el-option>
+                    <el-option label="六级 (4-CET6-顺序)" value="4-CET6-顺序"></el-option>
+                    <el-option label="考研 (5-考研-顺序)" value="5-考研-顺序"></el-option>
+                    <el-option label="托福 (6-托福-顺序)" value="6-托福-顺序"></el-option>
+                    <el-option label="雅思 (7-雅思-顺序)" value="7-雅思-顺序"></el-option>
+                </el-select>
+            </el-form-item>
+            <el-form-item label="单词"><el-input v-model="wordForm.wordName"></el-input></el-form-item>
+            <el-form-item label="音标"><el-input v-model="wordForm.phoneticUk"></el-input></el-form-item>
+            <el-form-item label="翻译"><el-input v-model="wordForm.translation"></el-input></el-form-item>
+        </el-form>
+        <div slot="footer">
+            <el-button @click="dialogWord = false">取 消</el-button>
+            <el-button type="primary" @click="submitWord">确 定</el-button>
+        </div>
+    </el-dialog>
+
 </div>
 
 <script>
@@ -234,24 +311,34 @@
             return {
                 adminName: '管理员',
                 currentModule: 'reading',
-                activeCategory: '初中',
+                activeCategory: '全部',
+
                 readingData: [],
                 listeningData: [],
-                userData: [], // 新增：存放用户数据的数组
+                wordData: [],
+                userData: [],
+                feedbackData: [],
+
                 loading: false,
+
+                currentPage: 1,
+                pageSize: 20,
+                totalWords: 0,
+
                 dialogAI: false,
                 isGenerating: false,
                 aiTopic: '',
+
                 dialogManualReading: false,
-                readingForm: { title: '', summary: '', fullTextEn: '', fullTextZh: '', paragraphs: [{en: '', zh: ''}] },
+                readingForm: { id: null, title: '', summary: '', fullTextEn: '', fullTextZh: '', paragraphs: [{en: '', zh: ''}] },
 
                 dialogManualListening: false,
                 audioFileList: [],
-                listeningForm: { title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' }
+                listeningForm: { id: null, title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' },
+
+                dialogWord: false,
+                wordForm: { id: null, wordName: '', phoneticUk: '', translation: '', category: '' }
             }
-        },
-        watch: {
-            currentModule() { this.fetchList(); }
         },
         mounted() {
             const user = localStorage.getItem('adminUser');
@@ -262,43 +349,81 @@
         methods: {
             logout() { localStorage.removeItem('adminUser'); window.location.href = 'login.html'; },
 
+            switchModule(moduleName) {
+                this.currentModule = moduleName;
+                this.currentPage = 1;
+                this.fetchList();
+            },
+
+            handleCategoryChange() {
+                this.currentPage = 1;
+                this.fetchList();
+            },
+
+            handlePageChange(page) {
+                this.currentPage = page;
+                this.fetchList();
+            },
+
+            handleSizeChange(size) {
+                this.pageSize = size;
+                this.currentPage = 1;
+                this.fetchList();
+            },
+
             fetchList() {
                 this.loading = true;
-
-                // 处理用户管理模块的数据请求
                 if (this.currentModule === 'user') {
                     fetch('/api/admin/user/list').then(res => res.json()).then(res => {
                         this.loading = false;
-                        if (res.code === 200) {
-                            this.userData = res.data;
-                        }
+                        if (res.code === 200) this.userData = res.data;
                     });
-                    return; // 查询完用户直接返回，不走下面的代码
+                    return;
+                } else if (this.currentModule === 'feedback') {
+                    fetch('/api/admin/feedback/list').then(res => res.json()).then(res => {
+                        this.loading = false;
+                        if (res.code === 200) this.feedbackData = res.data;
+                    });
+                    return;
                 }
 
-                // 处理阅读和听力模块的数据请求
-                const url = this.currentModule === 'reading' ? '/api/admin/material/reading/list' : '/api/admin/material/listening/list';
-                fetch(url + '?category=' + this.activeCategory).then(res => res.json()).then(res => {
+                let url = '';
+                let queryParam = this.activeCategory === '全部' ? '' : this.activeCategory;
+
+                if (this.currentModule === 'reading') {
+                    url = '/api/admin/material/reading/list?category=' + queryParam;
+                } else if (this.currentModule === 'listening') {
+                    url = '/api/admin/material/listening/list?category=' + queryParam;
+                } else if (this.currentModule === 'word') {
+                    url = '/api/admin/word/list?current=' + this.currentPage + '&size=' + this.pageSize + '&category=' + queryParam;
+                }
+
+                fetch(url).then(res => res.json()).then(res => {
                     this.loading = false;
                     if(res.code === 200) {
                         if(this.currentModule === 'reading') this.readingData = res.data;
-                        else this.listeningData = res.data;
+                        else if(this.currentModule === 'listening') this.listeningData = res.data;
+                        else if(this.currentModule === 'word') {
+                            this.wordData = res.data.records ? res.data.records : res.data;
+                            this.totalWords = res.data.total ? res.data.total : 0;
+                        }
                     }
                 });
             },
 
-            // 新增：删除用户方法
-            deleteUser(id) {
-                this.$confirm('确定要永久删除该用户吗?', '系统提示', {
-                    confirmButtonText: '确定',
-                    cancelButtonText: '取消',
-                    type: 'warning'
-                }).then(() => {
-                    fetch('/api/admin/user/delete/' + id, { method: 'DELETE' })
-                        .then(res => res.json()).then(res => {
+            deleteItem(type, id) {
+                this.$confirm('确定要删除该条数据吗?', '系统提示', { type: 'warning' }).then(() => {
+                    let url = '';
+                    if (type === 'user') url = '/api/admin/user/delete/' + id;
+                    else if (type === 'reading') url = '/api/admin/material/reading/delete/' + id;
+                    else if (type === 'listening') url = '/api/admin/material/listening/delete/' + id;
+                    else if (type === 'word') url = '/api/admin/word/delete/' + id;
+                    else if (type === 'feedback') url = '/api/admin/feedback/delete/' + id;
+
+                    fetch(url, { method: 'DELETE' }).then(res => res.json()).then(res => {
                         if(res.code === 200) {
-                            this.$message.success('用户删除成功');
-                            this.fetchList(); // 重新加载列表
+                            this.$message.success('删除成功');
+                            this.fetchList();
                         } else {
                             this.$message.error('删除失败：' + res.msg);
                         }
@@ -316,50 +441,76 @@
                 } catch(e) { return {}; }
             },
 
-            handleAIGenerate() {
-                if(!this.aiTopic.trim()) { this.$message.warning('请输入主题内容'); return; }
-                this.isGenerating = true;
-                const apiUrl = this.currentModule === 'reading' ? '/api/admin/material/reading/ai-generate' : '/api/admin/material/listening/ai-generate';
-                fetch(apiUrl, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ category: this.activeCategory, title: this.aiTopic })
-                }).then(res => res.json()).then(res => {
-                    this.isGenerating = false;
-                    if(res.code === 200) {
-                        this.$message.success('生成成功');
-                        this.dialogAI = false; this.aiTopic = ''; this.fetchList();
-                    }
-                });
+            // === 阅读录入/修改 ===
+            openReadingDialog(row) {
+                if (row) {
+                    let contentObj = this.parseContent(row.contentJson);
+                    this.readingForm = {
+                        id: row.id,
+                        title: row.title,
+                        summary: row.summary,
+                        fullTextEn: contentObj.fullTextEn || '',
+                        fullTextZh: contentObj.fullTextZh || '',
+                        paragraphs: contentObj.paragraphs && contentObj.paragraphs.length > 0 ? contentObj.paragraphs : [{en: '', zh: ''}]
+                    };
+                } else {
+                    this.readingForm = { id: null, title: '', summary: '', fullTextEn: '', fullTextZh: '', paragraphs: [{en: '', zh: ''}] };
+                }
+                this.dialogManualReading = true;
             },
 
             addReadingPara() { this.readingForm.paragraphs.push({en: '', zh: ''}); },
+
             removeReadingPara(index) { this.readingForm.paragraphs.splice(index, 1); },
+
             submitManualReading() {
-                const contentObj = {
-                    fullTextEn: this.readingForm.fullTextEn,
-                    fullTextZh: this.readingForm.fullTextZh,
-                    paragraphs: this.readingForm.paragraphs
-                };
-                const postData = {
-                    category: this.activeCategory, title: this.readingForm.title,
-                    summary: this.readingForm.summary, contentJson: JSON.stringify(contentObj)
-                };
-                fetch('/api/admin/material/reading/add-manual', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(postData)
+                const contentObj = { fullTextEn: this.readingForm.fullTextEn, fullTextZh: this.readingForm.fullTextZh, paragraphs: this.readingForm.paragraphs };
+                let currentCat = this.activeCategory === '全部' ? '初中' : this.activeCategory;
+
+                const postData = { id: this.readingForm.id, category: currentCat, title: this.readingForm.title, summary: this.readingForm.summary, contentJson: JSON.stringify(contentObj) };
+
+                const url = this.readingForm.id ? '/api/admin/material/reading/update' : '/api/admin/material/reading/add-manual';
+                const method = this.readingForm.id ? 'PUT' : 'POST';
+
+                fetch(url, {
+                    method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(postData)
                 }).then(res => res.json()).then(res => {
                     if(res.code === 200) {
-                        this.$message.success('录入成功');
+                        this.$message.success('保存成功');
                         this.dialogManualReading = false; this.fetchList();
                     }
                 });
             },
 
+            // === 听力录入/修改 ===
+            openListeningDialog(row) {
+                if (row) {
+                    let sub = this.parseContent(row.subtitlesJson);
+                    this.listeningForm = {
+                        id: row.id,
+                        title: row.title,
+                        audioUrl: row.audioUrl || '',
+                        scriptEn: sub.scriptEn || '',
+                        scriptZh: sub.scriptZh || '',
+                        question: sub.question || '',
+                        optionA: sub.optionA || '',
+                        optionB: sub.optionB || '',
+                        optionC: sub.optionC || '',
+                        optionD: sub.optionD || '',
+                        answer: sub.answer || 'A',
+                        analysis: sub.analysis || ''
+                    };
+                    this.audioFileList = [];
+                } else {
+                    this.listeningForm = { id: null, title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' };
+                    this.audioFileList = [];
+                }
+                this.dialogManualListening = true;
+            },
+
             beforeUpload(file) {
                 const isMP3 = file.name.toLowerCase().endsWith('.mp3') || file.type === 'audio/mpeg';
-                if (!isMP3) {
-                    this.$message.error('只能上传 MP3 格式的音频文件！');
-                }
+                if (!isMP3) this.$message.error('只能上传 MP3 格式的音频文件！');
                 return isMP3;
             },
 
@@ -373,30 +524,74 @@
             },
 
             submitManualListening() {
-                if (!this.listeningForm.audioUrl) {
-                    this.$message.warning('您还未上传或填写音频地址！');
-                    return;
-                }
+                if (!this.listeningForm.audioUrl) { this.$message.warning('您还未上传或填写音频地址！'); return; }
                 const subtitlesObj = {
-                    scriptEn: this.listeningForm.scriptEn, scriptZh: this.listeningForm.scriptZh,
-                    question: this.listeningForm.question, answer: this.listeningForm.answer, analysis: this.listeningForm.analysis,
+                    scriptEn: this.listeningForm.scriptEn, scriptZh: this.listeningForm.scriptZh, question: this.listeningForm.question, answer: this.listeningForm.answer, analysis: this.listeningForm.analysis,
                     optionA: this.listeningForm.optionA, optionB: this.listeningForm.optionB, optionC: this.listeningForm.optionC, optionD: this.listeningForm.optionD
                 };
+                let currentCat = this.activeCategory === '全部' ? '初中' : this.activeCategory;
+
                 const postData = {
-                    category: this.activeCategory, title: this.listeningForm.title, audioUrl: this.listeningForm.audioUrl,
-                    coverImg: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&q=80',
-                    subtitlesJson: JSON.stringify(subtitlesObj)
+                    id: this.listeningForm.id, category: currentCat, title: this.listeningForm.title, audioUrl: this.listeningForm.audioUrl,
+                    coverImg: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&q=80', subtitlesJson: JSON.stringify(subtitlesObj)
                 };
-                fetch('/api/admin/material/listening/add', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(postData)
+
+                const url = this.listeningForm.id ? '/api/admin/material/listening/update' : '/api/admin/material/listening/add';
+                const method = this.listeningForm.id ? 'PUT' : 'POST';
+
+                fetch(url, {
+                    method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(postData)
                 }).then(res => res.json()).then(res => {
                     if(res.code === 200) {
-                        this.$message.success('录入成功');
+                        this.$message.success('保存成功');
                         this.dialogManualListening = false;
-                        this.listeningForm = { title: '', audioUrl: '', scriptEn: '', scriptZh: '', question: '', optionA: '', optionB: '', optionC: '', optionD: '', answer: 'A', analysis: '' };
-                        this.audioFileList = [];
                         this.fetchList();
+                    }
+                });
+            },
+
+            // === 单词录入/修改 ===
+            openWordDialog(row) {
+                if (row) {
+                    this.wordForm = Object.assign({}, row);
+                } else {
+                    this.wordForm = { id: null, wordName: '', phoneticUk: '', translation: '', category: '' };
+                }
+                this.dialogWord = true;
+            },
+
+            submitWord() {
+                if (!this.wordForm.category) {
+                    this.$message.warning('请选择所属分类');
+                    return;
+                }
+                const url = this.wordForm.id ? '/api/admin/word/update' : '/api/admin/word/add';
+                const method = this.wordForm.id ? 'PUT' : 'POST';
+                fetch(url, {
+                    method: method, headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.wordForm)
+                }).then(res => res.json()).then(res => {
+                    if(res.code === 200) {
+                        this.$message.success('保存成功');
+                        this.dialogWord = false;
+                        this.fetchList();
+                    }
+                });
+            },
+
+            handleAIGenerate() {
+                if(!this.aiTopic.trim()) { this.$message.warning('请输入主题内容'); return; }
+                this.isGenerating = true;
+                const apiUrl = this.currentModule === 'reading' ? '/api/admin/material/reading/ai-generate' : '/api/admin/material/listening/ai-generate';
+                let currentCat = this.activeCategory === '全部' ? '初中' : this.activeCategory;
+                fetch(apiUrl, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category: currentCat, title: this.aiTopic })
+                }).then(res => res.json()).then(res => {
+                    this.isGenerating = false;
+                    if(res.code === 200) {
+                        this.$message.success('生成成功');
+                        this.dialogAI = false; this.aiTopic = ''; this.fetchList();
                     }
                 });
             },

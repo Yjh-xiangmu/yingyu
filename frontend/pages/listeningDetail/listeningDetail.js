@@ -1,7 +1,4 @@
-// 创建微信官方原生音频播放器
 const innerAudioContext = wx.createInnerAudioContext();
-
-// 获取 app 全局配置（用于拼接 baseUrl）
 const app = getApp();
 
 Page({
@@ -12,11 +9,12 @@ Page({
     isLoading: false,
     selectedAnswer: '',
     showResult: false,
-    finalAudioUrl: '' // 最终处理好的音频地址
+    finalAudioUrl: '',
+    commentList: [], // 评论列表
+    commentContent: '' // 输入框
   },
 
   onLoad() {
-    // 突破静音键限制（即使手机开了静音模式也能播）
     wx.setInnerAudioOption({ obeyMuteSwitch: false });
 
     const currentListening = wx.getStorageSync('currentListeningMaterial');
@@ -28,56 +26,35 @@ Page({
         console.error('subtitlesJson 解析失败', e);
       }
 
-      // ✅ 核心修复：无论数据库存的是什么格式，统一转换为正确的完整地址
       const finalAudioUrl = this.fixAudioUrl(currentListening.audioUrl);
-      console.log('原始音频地址:', currentListening.audioUrl);
-      console.log('修复后音频地址:', finalAudioUrl);
-
+      
       this.setData({
         material: currentListening,
         listenData: parsedData,
         finalAudioUrl: finalAudioUrl
       });
 
-      // 提前设置 src 让播放器预加载
       if (finalAudioUrl) {
         innerAudioContext.src = finalAudioUrl;
       }
+
+      // 页面加载时拉取评论
+      this.fetchComments(currentListening.id);
+
     } else {
       wx.showToast({ title: '听力数据丢失', icon: 'error' });
       setTimeout(() => { wx.navigateBack(); }, 1500);
     }
 
-    // 监听：开始播放
-    innerAudioContext.onPlay(() => {
-      this.setData({ isPlaying: true, isLoading: false });
-    });
-
-    // 监听：暂停
-    innerAudioContext.onPause(() => {
-      this.setData({ isPlaying: false });
-    });
-
-    // 监听：停止
-    innerAudioContext.onStop(() => {
-      this.setData({ isPlaying: false, isLoading: false });
-    });
-
-    // 监听：缓冲中
-    innerAudioContext.onWaiting(() => {
-      this.setData({ isLoading: true });
-    });
-
-    // 监听：播完自动重置
+    innerAudioContext.onPlay(() => this.setData({ isPlaying: true, isLoading: false }));
+    innerAudioContext.onPause(() => this.setData({ isPlaying: false }));
+    innerAudioContext.onStop(() => this.setData({ isPlaying: false, isLoading: false }));
+    innerAudioContext.onWaiting(() => this.setData({ isLoading: true }));
     innerAudioContext.onEnded(() => {
       this.setData({ isPlaying: false, isLoading: false });
       wx.showToast({ title: '听力播放完毕', icon: 'success' });
     });
-
-    // 监听：出错
     innerAudioContext.onError((res) => {
-      console.error('音频加载失败:', 'errCode:' + res.errCode, ', err:' + res.errMsg);
-      wx.showToast({ title: '音频播放失败，请检查文件格式或网络', icon: 'none', duration: 3000 });
       this.setData({ isPlaying: false, isLoading: false });
     });
   },
@@ -87,63 +64,124 @@ Page({
     innerAudioContext.destroy();
   },
 
-  /**
-   * ✅ 统一修复音频 URL 的方法
-   * 处理以下几种情况：
-   * 1. /uploads/xxx.mp3              → 拼上 baseUrl
-   * 2. http://localhost:8080/...     → 替换为真实 baseUrl
-   * 3. http://192.168.x.x:8080/...  → 直接使用
-   */
   fixAudioUrl(url) {
     if (!url) return '';
-
-    const baseUrl = app.globalData.baseUrl; // 如 http://192.168.10.105:8080
-
-    // 情况1：相对路径，直接拼接
-    if (url.startsWith('/uploads/')) {
-      return baseUrl + url;
-    }
-
-    // 情况2：localhost 地址，替换成真实 IP
+    const baseUrl = app.globalData.baseUrl;
+    if (url.startsWith('/uploads/')) return baseUrl + url;
     if (url.includes('localhost') || url.includes('127.0.0.1')) {
-      const uploadPath = url.substring(url.indexOf('/uploads/'));
-      return baseUrl + uploadPath;
+      return baseUrl + url.substring(url.indexOf('/uploads/'));
     }
-
-    // 情况3：已经是正确的完整地址，直接使用
     return url;
   },
 
-  // 播放/暂停切换
   togglePlay() {
-    const audioUrl = this.data.finalAudioUrl;
-
-    if (!audioUrl) {
-      wx.showToast({ title: '暂无可播放的音频', icon: 'none' });
-      return;
-    }
-
-    if (this.data.isLoading) return;
-
+    if (!this.data.finalAudioUrl || this.data.isLoading) return;
     if (this.data.isPlaying) {
       innerAudioContext.pause();
     } else {
-      // 每次点播放都重新赋值 src，确保不丢失
-      innerAudioContext.src = audioUrl;
+      innerAudioContext.src = this.data.finalAudioUrl;
       this.setData({ isLoading: true });
       innerAudioContext.play();
     }
   },
 
-  // 选择选项
   selectOption(e) {
     if (this.data.showResult) return;
     this.setData({ selectedAnswer: e.currentTarget.dataset.opt });
   },
 
-  // 提交答案
   submitAnswer() {
     this.setData({ showResult: true });
-    wx.pageScrollTo({ scrollTop: 800, duration: 300 });
+  },
+
+  handleFavorite() {
+    const user = wx.getStorageSync('user');
+    if (!user || !user.id) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+
+    const targetId = this.data.material.id || this.data.material.materialId;
+    if(!targetId) return;
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/interactive/favorite/add`,
+      method: 'POST',
+      data: {
+        userId: user.id,
+        targetId: targetId,
+        targetType: 2 
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
+          wx.showToast({ title: '收藏成功', icon: 'success' });
+        } else {
+          wx.showToast({ title: '收藏失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  // ================= 新增：拉取评论 =================
+  fetchComments(targetId) {
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/interactive/comment/list`,
+      method: 'GET',
+      data: {
+        targetId: targetId,
+        targetType: 2 // 2是听力
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
+          let list = res.data.data.map(item => {
+             if(item.createTime) item.createTime = item.createTime.replace('T', ' ').substring(0, 19);
+             return item;
+          });
+          this.setData({ commentList: list });
+        }
+      }
+    });
+  },
+
+  // ================= 新增：监听输入框 =================
+  inputComment(e) {
+    this.setData({ commentContent: e.detail.value });
+  },
+
+  // ================= 新增：提交评论 =================
+  submitComment() {
+    const content = this.data.commentContent;
+    if (!content.trim()) {
+      wx.showToast({ title: '写点什么吧', icon: 'none' });
+      return;
+    }
+
+    const user = wx.getStorageSync('user');
+    if (!user || !user.id) {
+      wx.showToast({ title: '登录后才能评论哦', icon: 'none' });
+      return;
+    }
+
+    const targetId = this.data.material.id || this.data.material.materialId;
+
+    wx.request({
+      url: `${app.globalData.baseUrl}/api/interactive/comment/add`,
+      method: 'POST',
+      data: {
+        userId: user.id,
+        targetId: targetId,
+        targetType: 2,
+        content: content
+      },
+      success: (res) => {
+        if (res.data.code === 200) {
+          wx.showToast({ title: '评论成功', icon: 'success' });
+          this.setData({ commentContent: '' }); 
+          this.fetchComments(targetId); 
+        } else {
+          wx.showToast({ title: '评论失败', icon: 'none' });
+        }
+      }
+    });
   }
 })

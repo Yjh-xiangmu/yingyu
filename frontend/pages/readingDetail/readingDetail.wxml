@@ -1,6 +1,7 @@
 <view class="detail-container">
   <view class="header-box">
     <view class="title">{{article.title}}</view>
+    <view class="favorite-btn" bindtap="handleFavorite">⭐ 收藏文章</view>
     <view class="summary">🎯 {{article.summary}}</view>
   </view>
 
@@ -26,5 +27,24 @@
       <text class="zh-para" user-select="true">{{item.zh}}</text>
     </view>
   </view>
+
+  <view class="comment-section">
+    <view class="section-title">💬 交流讨论</view>
+    
+    <view class="comment-list">
+      <view class="comment-item" wx:for="{{commentList}}" wx:key="id">
+        <view class="comment-user">用户ID: {{item.userId}}</view>
+        <view class="comment-content">{{item.content}}</view>
+        <view class="comment-time">{{item.createTime}}</view>
+      </view>
+      <view class="empty-comment" wx:if="{{commentList.length === 0}}">暂无评论，快来抢沙发吧！</view>
+    </view>
+
+    <view class="comment-input-box">
+      <input class="comment-input" placeholder="写下你的想法..." value="{{commentContent}}" bindinput="inputComment" />
+      <button class="comment-submit-btn" size="mini" type="primary" bindtap="submitComment">发送</button>
+    </view>
+  </view>
   
-  <view style="height: 100rpx;"></view> </view>
+  <view style="height: 120rpx;"></view> 
+</view>

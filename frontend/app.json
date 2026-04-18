@@ -14,7 +14,9 @@
     "pages/questionBank/questionBank",
     "pages/redoExam/redoExam",
     "pages/learnedWords",
-    "pages/learnedWords/learnedWords"
+    "pages/learnedWords/learnedWords",
+    "pages/favoriteList/favoriteList",
+    "pages/feedback/feedback"
   ],
   "window": {
     "backgroundTextStyle": "light",

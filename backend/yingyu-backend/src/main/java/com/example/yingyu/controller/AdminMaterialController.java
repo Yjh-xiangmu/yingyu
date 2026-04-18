@@ -29,15 +29,28 @@ public class AdminMaterialController {
     @Autowired
     private ListeningMaterialService listeningMaterialService;
 
-    // ================= 阅读模块（绝对原封不动） =================
+    // ================= 阅读模块 =================
     @GetMapping("/reading/list")
     public Result<List<ReadingArticle>> getReadingList(@RequestParam(required = false) String category) {
         QueryWrapper<ReadingArticle> queryWrapper = new QueryWrapper<>();
-        if (category != null && !category.isEmpty()) {
+        if (category != null && !category.isEmpty() && !"全部".equals(category)) {
             queryWrapper.eq("category", category);
         }
         queryWrapper.orderByDesc("create_time");
         return Result.success(readingArticleService.list(queryWrapper));
+    }
+
+    @DeleteMapping("/reading/delete/{id}")
+    public Result<String> deleteReading(@PathVariable Long id) {
+        readingArticleService.removeById(id);
+        return Result.success("删除成功");
+    }
+
+    // 新增：阅读修改接口
+    @PutMapping("/reading/update")
+    public Result<String> updateReading(@RequestBody ReadingArticle article) {
+        readingArticleService.updateById(article);
+        return Result.success("修改成功");
     }
 
     @PostMapping("/reading/ai-generate")
@@ -65,11 +78,24 @@ public class AdminMaterialController {
     @GetMapping("/listening/list")
     public Result<List<ListeningMaterial>> getListeningList(@RequestParam(required = false) String category) {
         QueryWrapper<ListeningMaterial> queryWrapper = new QueryWrapper<>();
-        if (category != null && !category.isEmpty()) {
+        if (category != null && !category.isEmpty() && !"全部".equals(category)) {
             queryWrapper.eq("category", category);
         }
         queryWrapper.orderByDesc("create_time");
         return Result.success(listeningMaterialService.list(queryWrapper));
+    }
+
+    @DeleteMapping("/listening/delete/{id}")
+    public Result<String> deleteListening(@PathVariable Long id) {
+        listeningMaterialService.removeById(id);
+        return Result.success("删除成功");
+    }
+
+    // 新增：听力修改接口
+    @PutMapping("/listening/update")
+    public Result<String> updateListening(@RequestBody ListeningMaterial material) {
+        listeningMaterialService.updateById(material);
+        return Result.success("修改成功");
     }
 
     @PostMapping("/listening/add")
@@ -83,30 +109,18 @@ public class AdminMaterialController {
         }
     }
 
-    // ================= 【新增】真正的文件上传接口 =================
     @PostMapping("/listening/upload")
     public Result<String> uploadAudio(@RequestParam("file") MultipartFile file) {
-        if (file.isEmpty()) {
-            return Result.error("上传的文件为空！");
-        }
+        if (file.isEmpty()) return Result.error("上传的文件为空！");
         try {
-            // 1. 获取项目根目录下的 uploads 文件夹
             String dirPath = System.getProperty("user.dir") + "/uploads/";
             File dir = new File(dirPath);
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
-
-            // 2. 为了防止不同文件重名覆盖，给文件生成一个随机 UUID 名字
+            if (!dir.exists()) dir.mkdirs();
             String originalName = file.getOriginalFilename();
             String ext = originalName.substring(originalName.lastIndexOf("."));
             String fileName = UUID.randomUUID().toString() + ext;
-
-            // 3. 把收到的 MP3 文件存入硬盘
             File dest = new File(dirPath + fileName);
             file.transferTo(dest);
-
-            // 4. 返回可以访问的相对路径
             return Result.success("/uploads/" + fileName);
         } catch (Exception e) {
             e.printStackTrace();

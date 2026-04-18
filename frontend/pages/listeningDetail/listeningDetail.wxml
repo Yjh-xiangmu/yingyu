@@ -14,6 +14,8 @@
       <view class="audio-url-tip error" wx:else>
         ⚠️ 未找到音频地址
       </view>
+      
+      <button size="mini" type="default" plain="true" bindtap="handleFavorite" style="margin-top: 20rpx; border-color: #ff9800; color: #ff9800;">⭐ 收藏听力</button>
     </view>
   </view>
 
@@ -38,5 +40,22 @@
     <text class="script-en" user-select="true">{{listenData.scriptEn}}</text>
     <text class="script-zh" user-select="true">{{listenData.scriptZh}}</text>
   </view>
-  <view style="height: 100rpx;"></view>
+
+  <view class="comment-section">
+    <view class="section-title">💬 交流讨论</view>
+    <view class="comment-list">
+      <view class="comment-item" wx:for="{{commentList}}" wx:key="id">
+        <view class="comment-user">用户ID: {{item.userId}}</view>
+        <view class="comment-content">{{item.content}}</view>
+        <view class="comment-time">{{item.createTime}}</view>
+      </view>
+      <view class="empty-comment" wx:if="{{commentList.length === 0}}">暂无评论，快来抢沙发吧！</view>
+    </view>
+    <view class="comment-input-box">
+      <input class="comment-input" placeholder="写下你的想法..." value="{{commentContent}}" bindinput="inputComment" />
+      <button class="comment-submit-btn" size="mini" type="primary" bindtap="submitComment">发送</button>
+    </view>
+  </view>
+
+  <view style="height: 120rpx;"></view>
 </view>

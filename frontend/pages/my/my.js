@@ -63,7 +63,6 @@ Page({
     });
   },
 
-  // 新增：跳转到已背单词页
   goToLearnedWords() {
     if (!this.data.userInfo) {
       wx.showToast({ title: '请先登录', icon: 'none' });
@@ -75,6 +74,24 @@ Page({
         wx.showToast({ title: '页面暂未创建，请先在 app.json 中注册', icon: 'none' });
       }
     });
+  },
+
+  // === 新增的：跳转到我的收藏 ===
+  goToFavorite() {
+    if (!this.data.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/favoriteList/favoriteList' });
+  },
+
+  // === 新增的：跳转到意见反馈 ===
+  goToFeedback() {
+    if (!this.data.userInfo) {
+      wx.showToast({ title: '请先登录', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/feedback/feedback' });
   },
 
   handleLogin() {
